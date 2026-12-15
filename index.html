@@ -6,110 +6,439 @@
 <title>每日任务规划</title>
 <style>
   :root {
-    --bg: #f4f5fb;
+    --bg: #f8fafc;
+    --bg-subtle: #f1f5f9;
     --card: #ffffff;
-    --text: #1f2430;
-    --muted: #7a8296;
-    --line: #e6e8f0;
-    --accent: #6366f1;
-    --accent-soft: #eef0ff;
-    --danger: #ef4444;
-    --done: #9aa3b5;
+    --card-hover: #fcfdff;
+    --input-bg: #ffffff;
+    --text: #0f172a;
+    --text-secondary: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --done: #94a3b8;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, .06);
+    --shadow-lg: 0 16px 40px rgba(15, 23, 42, .16);
+    --overlay: rgba(15, 23, 42, .45);
   }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-subtle: #111827;
+    --card: #131c31;
+    --card-hover: #18233c;
+    --input-bg: #0f172a;
+    --text: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --line-strong: #334155;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --accent-soft: rgba(59, 130, 246, .14);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, .14);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, .14);
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, .14);
+    --done: #64748b;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .28);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, .35);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, .55);
+    --overlay: rgba(2, 6, 23, .72);
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  html, body { min-height: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-                 "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
-    background: linear-gradient(160deg, #eef0ff 0%, #f4f5fb 45%, #fdf3f5 100%);
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
     color: var(--text);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     display: flex;
     justify-content: center;
-    padding: 24px 16px 60px;
-  }
-  .app {
-    width: 100%;
-    max-width: 640px;
+    padding: 24px 16px 72px;
+    transition: background-color .2s ease, color .2s ease;
   }
 
-  /* 头部 */
-  header { text-align: center; margin-bottom: 20px; }
-  .app-title { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
-  .app-title .emoji { font-size: 20px; }
+  .app {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  /* 顶部栏 */
+  header.header-wrap {
+    position: relative;
+    margin-bottom: 18px;
+    padding-top: 2px;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .app-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -.2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-btn {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text-secondary);
+    font-size: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+    transition: border-color .15s, color .15s, background-color .15s;
+  }
+  .icon-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .sync-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .sync-status-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--line-strong);
+    flex-shrink: 0;
+  }
+  .sync-dot.on { background: var(--ok); }
+  .sync-dot.err { background: var(--danger); }
+  .sync-dot.syncing { background: var(--warn); }
+  .reminder-bar-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mini-link {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: color .15s, background-color .15s;
+  }
+  .mini-link:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* 即时提醒横幅 */
+  .alert-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    box-shadow: var(--shadow-sm);
+  }
+  .alert-banner.show { display: flex; }
+  .alert-banner-msg {
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+  }
+  .alert-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .pill-btn {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .pill-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .pill-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .pill-btn.primary:hover {
+    background: var(--accent-hover);
+  }
+
+  /* 顶部标签页 */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+    padding: 3px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    background: var(--card);
+    color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+  .tab .count {
+    display: inline-block;
+    min-width: 18px;
+    padding: 0 5px;
+    margin-left: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    border-radius: 99px;
+    background: var(--accent);
+    color: #fff;
+    vertical-align: 1px;
+  }
 
   /* 日期导航 */
   .date-nav {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 14px;
-    margin: 14px 0 4px;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
   }
-  .date-label { font-size: 17px; font-weight: 600; min-width: 220px; text-align: center; }
-  .date-label .today-dot { color: var(--accent); font-size: 13px; font-weight: 600; }
+  .date-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .date-label {
+    font-size: 15px;
+    font-weight: 600;
+    min-width: 190px;
+    text-align: center;
+  }
+  .date-label .today-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    vertical-align: 1px;
+  }
+  .nav-btn, .today-btn {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text-secondary);
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all .15s;
+  }
   .nav-btn {
-    border: 1px solid var(--line);
-    background: var(--card);
-    color: var(--text);
-    width: 34px; height: 34px;
-    border-radius: 10px;
-    cursor: pointer;
+    width: 32px;
+    height: 32px;
     font-size: 16px;
-    transition: all .15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
-  .nav-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   .today-btn {
-    border: 1px solid var(--line);
-    background: var(--card);
-    color: var(--muted);
-    font-size: 13px;
-    padding: 6px 12px;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: all .15s;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 11px;
   }
-  .today-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn:hover, .today-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
 
   /* 进度卡片 */
   .progress-card {
     background: var(--card);
-    border-radius: 16px;
-    padding: 16px 18px;
-    box-shadow: 0 4px 20px rgba(80, 90, 160, .08);
-    margin-bottom: 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 13px 16px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 12px;
   }
   .progress-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 10px;
-    font-size: 14px;
+    margin-bottom: 8px;
+    font-size: 13px;
   }
   .progress-text { color: var(--muted); }
-  .progress-count { font-weight: 700; font-size: 15px; }
-  .progress-count .num { color: var(--accent); font-size: 20px; }
+  .progress-count { font-weight: 600; font-size: 13px; color: var(--text-secondary); }
+  .progress-count .num { color: var(--accent); font-size: 17px; font-weight: 700; }
   .bar {
-    height: 8px;
-    background: #eceef5;
+    height: 6px;
+    background: var(--bg-subtle);
     border-radius: 99px;
     overflow: hidden;
   }
   .bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    background: var(--accent);
     border-radius: 99px;
-    transition: width .35s ease;
+    transition: width .3s ease;
   }
 
-  /* 添加任务 */
+  /* 往期未完成顺延卡片 */
+  .overdue-card {
+    display: none;
+    background: var(--warn-soft);
+    border: 1px solid rgba(217, 119, 6, .28);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .overdue-card.show { display: block; }
+  .overdue-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .overdue-title-btn {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+  }
+  .overdue-badge {
+    background: var(--warn);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 99px;
+  }
+  .overdue-list {
+    list-style: none;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(217, 119, 6, .3);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .overdue-list.collapsed { display: none; }
+  .overdue-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .overdue-item-main {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .overdue-item-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .overdue-from {
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  /* 添加任务卡片（全部展开） */
   .add-card {
     background: var(--card);
-    border-radius: 16px;
-    padding: 16px 18px;
-    box-shadow: 0 4px 20px rgba(80, 90, 160, .08);
-    margin-bottom: 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 12px;
   }
   .add-row {
     display: flex;
@@ -119,99 +448,133 @@
   .add-row input[type="text"] {
     flex: 1;
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 11px 14px;
-    font-size: 15px;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 14px;
     outline: none;
-    transition: border .15s, box-shadow .15s;
-    background: #fafbff;
+    background: var(--input-bg);
+    color: var(--text);
+    transition: border-color .15s, box-shadow .15s;
   }
-  .add-row input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .add-row input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
   .add-btn {
     border: none;
     background: var(--accent);
     color: #fff;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
-    padding: 0 20px;
-    border-radius: 12px;
+    padding: 0 18px;
+    border-radius: 8px;
     cursor: pointer;
-    transition: background .15s;
+    transition: background-color .15s;
     white-space: nowrap;
   }
-  .add-btn:hover { background: #4f52e0; }
+  .add-btn:hover { background: var(--accent-hover); }
+
   .opts-row {
     display: flex;
-    gap: 8px;
+    gap: 8px 12px;
     flex-wrap: wrap;
     align-items: center;
   }
-  .opts-row label { font-size: 12px; color: var(--muted); margin-right: 4px; }
+  .opt-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .opt-field label {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
   .opts-row input[type="time"],
   .opts-row input[type="text"].cat,
   .opts-row select {
     border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 7px 10px;
-    font-size: 13px;
-    background: #fafbff;
-    outline: none;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 12px;
+    background: var(--input-bg);
     color: var(--text);
+    outline: none;
+    transition: border-color .15s;
   }
-  .opts-row input[type="time"] { width: 88px; }
-  .opts-row input[type="datetime-local"] { width: 190px; }
+  .opts-row input[type="time"] { width: 92px; }
   .opts-row input.cat { width: 96px; }
-  .opts-row select { width: 96px; }
-  .opts-row input:focus, .opts-row select:focus { border-color: var(--accent); }
+  .opts-row select { min-width: 82px; }
+  .opts-row input:focus, .opts-row select:focus {
+    border-color: var(--accent);
+  }
 
   /* 分类筛选 */
   .filter-row {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .chip {
     border: 1px solid var(--line);
     background: var(--card);
     color: var(--muted);
-    font-size: 13px;
-    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
     border-radius: 99px;
     cursor: pointer;
     transition: all .15s;
   }
-  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
   .chip.active {
     background: var(--accent);
     border-color: var(--accent);
     color: #fff;
   }
-  .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .chip .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: 0;
+  }
 
   /* 任务列表 */
   .task-list { list-style: none; }
   .task {
     background: var(--card);
-    border-radius: 14px;
-    padding: 12px 14px 12px 12px;
-    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-left-width: 3px;
+    border-left-color: var(--line-strong);
+    border-radius: 10px;
+    padding: 11px 12px 11px 11px;
+    margin-bottom: 8px;
     display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: 0 2px 12px rgba(80, 90, 160, .06);
-    transition: transform .12s, box-shadow .12s;
-    animation: slideIn .18s ease;
+    align-items: flex-start;
+    gap: 11px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color .15s, background-color .15s, transform .12s;
   }
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
+  .task:hover {
+    background: var(--card-hover);
+    border-color: var(--line-strong);
   }
-  .task:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(80, 90, 160, .12); }
-  .task.done { opacity: .6; }
+  .task.pri-high { border-left-color: #ef4444; }
+  .task.pri-medium { border-left-color: #f59e0b; }
+  .task.pri-low { border-left-color: #3b82f6; }
+  .task.done { opacity: .62; }
+
   .check {
-    width: 22px; height: 22px;
-    border: 2px solid #c6cbd8;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    border: 1.5px solid var(--line-strong);
     border-radius: 50%;
     cursor: pointer;
     flex-shrink: 0;
@@ -222,375 +585,405 @@
     background: transparent;
   }
   .check:hover { border-color: var(--accent); }
-  .check.on { background: var(--accent); border-color: var(--accent); }
-  .check.on::after { content: "✓"; color: #fff; font-size: 13px; font-weight: 700; }
+  .check.on {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .check.on::after {
+    content: "✓";
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
   .task-main { flex: 1; min-width: 0; }
-  .task-title { font-size: 15px; word-break: break-word; cursor: text; }
-  .task.done .task-title { text-decoration: line-through; color: var(--done); }
-  .task-notes {
+  .task-title {
+    font-size: 14px;
+    font-weight: 500;
+    word-break: break-word;
+    cursor: pointer;
+  }
+  .task-title:hover { color: var(--accent); }
+  .task.done .task-title {
+    text-decoration: line-through;
+    color: var(--done);
+  }
+  .task-note-preview {
     font-size: 12px;
     color: var(--muted);
     margin-top: 3px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    word-break: break-word;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .task.done .task-notes { opacity: .7; }
+  .task-meta {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+  .badge.time {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .badge.time.overdue {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .badge.remind {
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border: 1px solid var(--line);
+  }
+  .badge.duration {
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+  }
+  .badge.cat { color: #fff; }
+  .badge.repeat {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .badge.repeat::before { content: "↻ "; }
+  .badge.subtask {
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+  }
+  .badge.priority.high { background: var(--danger-soft); color: var(--danger); }
+  .badge.priority.medium { background: var(--warn-soft); color: var(--warn); }
+  .badge.priority.low { background: var(--accent-soft); color: var(--accent); }
 
-  /* 子任务 */
-  .subtask-summary {
+  .row-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    font-size: 12px;
-    color: var(--accent);
-    cursor: pointer;
-    user-select: none;
-  }
-  .subtask-summary .chevron { display: inline-block; transition: transform .15s; }
-  .task.expanded .subtask-summary .chevron { transform: rotate(90deg); }
-  .subtask-list {
-    list-style: none;
-    margin-top: 6px;
-    padding-top: 6px;
-    border-top: 1px dashed var(--line);
-  }
-  .subtask { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; }
-  .subtask.assigned { background: #f6f8ff; border-radius: 8px; padding-left: 8px; padding-right: 8px; }
-  .subtask.assigned .sub-title { color: #3730a3; }
-  .sub-check {
-    width: 18px; height: 18px;
-    border: 2px solid #c6cbd8;
-    border-radius: 50%;
-    background: transparent;
-    cursor: pointer;
+    gap: 2px;
     flex-shrink: 0;
-    display: flex;
+  }
+  .act-btn, .del-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     transition: all .15s;
   }
-  .sub-check:hover { border-color: var(--accent); }
-  .sub-check.on { background: var(--accent); border-color: var(--accent); }
-  .sub-check.on::after { content: "✓"; color: #fff; font-size: 11px; font-weight: 700; }
-  .sub-title { flex: 1; min-width: 0; word-break: break-word; }
-  .subtask.done .sub-title { text-decoration: line-through; color: var(--done); }
-  .sub-date {
-    font-size: 11px;
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: #dbe4ff;
-    color: #3730a3;
-    font-weight: 600;
-    white-space: nowrap;
+  .act-btn:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
   }
-
-  /* 编辑弹窗里的子任务列表 */
-  .subtask-edit-list { margin-top: 6px; }
-  .subtask-edit-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
-  .subtask-edit-row .st-title { flex: 1; min-width: 0; }
-  .subtask-edit-row .st-date { width: 140px; flex-shrink: 0; font-size: 12px; padding: 8px; }
-  .subtask-edit-row .st-del {
-    border: none;
-    background: #f3f4f8;
-    color: var(--muted);
-    width: 32px; height: 32px;
-    border-radius: 8px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .subtask-edit-row .st-del:hover { background: #fdecec; color: var(--danger); }
-  .subtask-add-row { display: flex; gap: 6px; margin-top: 6px; }
-  .subtask-add-row input { flex: 1; }
-  .subtask-add-row .btn { flex: 0 0 auto; padding: 10px 16px; }
-  .task-meta { display: flex; gap: 6px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
-  .badge {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-weight: 500;
-  }
-  .badge.time { background: #eef0ff; color: #4f52e0; font-variant-numeric: tabular-nums; }
-  .badge.time.overdue { background: #fdecec; color: #dc2626; }
-  .badge.deadline { background: #fff7ed; color: #c2410c; font-variant-numeric: tabular-nums; }
-  .badge.deadline.overdue { background: #fdecec; color: #dc2626; font-weight: 600; }
-  .badge.cat { color: #fff; }
-  .badge.repeat { background: #f0fdf4; color: #16a34a; }
-  .badge.duration { background: #f5f3ff; color: #7c3aed; }
-  .badge.subtask-origin { background: #f5f3ff; color: #7c3aed; }
-  .badge.repeat::before { content: "↻ "; }
-  /* 优先级颜色条与徽章 */
-  .task { border-left: 4px solid transparent; }
-  .task.pri-high { border-left-color: #ef4444; }
-  .task.pri-medium { border-left-color: #f59e0b; }
-  .task.pri-low { border-left-color: #38bdf8; }
-  .badge.priority.high { background: #fdecec; color: #dc2626; }
-  .badge.priority.medium { background: #fef3e2; color: #d97706; }
-  .badge.priority.low { background: #e8f4fd; color: #0284c7; }
-  .del-btn {
-    border: none;
-    background: transparent;
-    color: #c3c8d4;
-    font-size: 16px;
-    cursor: pointer;
-    width: 28px; height: 28px;
-    border-radius: 8px;
-    flex-shrink: 0;
-    transition: all .15s;
-    visibility: hidden;
-  }
-  .task:hover .del-btn { visibility: visible; }
-  .del-btn:hover { background: #fdecec; color: var(--danger); }
-  /* 尾部操作按钮组：📅 安排 / 📥 退回 —— 常显（低对比度），它们是主入口，藏起来等于没做 */
-  .row-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-  .act-btn {
-    border: none;
-    background: transparent;
-    color: #aab1c2;
-    font-size: 15px;
-    cursor: pointer;
-    width: 28px; height: 28px;
-    border-radius: 8px;
-    flex-shrink: 0;
-    transition: all .15s;
-    line-height: 1;
-  }
-  .act-btn:hover { background: var(--accent-soft); color: var(--accent); }
-
-  /* 顶部标签页 */
-  .tabs {
-    display: flex;
-    gap: 5px;
-    background: #eceef5;
-    padding: 4px;
-    border-radius: 12px;
-    margin-bottom: 16px;
-  }
-  .tab {
-    flex: 1;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 9px 0;
-    border-radius: 9px;
-    cursor: pointer;
-    transition: all .15s;
-  }
-  .tab:hover { color: var(--text); }
-  .tab.active { background: var(--card); color: var(--accent); box-shadow: 0 1px 4px rgba(80, 90, 160, .12); }
-  .tab .count {
-    display: inline-block;
-    min-width: 18px;
-    padding: 0 5px;
-    margin-left: 5px;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 18px;
-    border-radius: 9px;
-    background: var(--accent);
-    color: #fff;
-    vertical-align: 1px;
+  .del-btn:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
   }
 
   /* 轻提示 */
   .toast {
     position: fixed;
     left: 50%;
-    bottom: 30px;
+    bottom: 26px;
     transform: translateX(-50%) translateY(8px);
-    background: rgba(31, 36, 48, .92);
-    color: #fff;
+    background: var(--text);
+    color: var(--bg);
     font-size: 13px;
-    padding: 9px 16px;
+    font-weight: 500;
+    padding: 8px 15px;
     border-radius: 99px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity .22s, transform .22s;
-    z-index: 200;
+    transition: opacity .2s, transform .2s;
+    z-index: 300;
     white-space: nowrap;
+    box-shadow: var(--shadow-md);
   }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 
   /* 空状态 */
   .empty {
     text-align: center;
     color: var(--muted);
-    padding: 48px 20px;
-    font-size: 14px;
+    padding: 42px 20px;
+    font-size: 13px;
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: 10px;
   }
-  .empty .big { font-size: 40px; display: block; margin-bottom: 10px; }
+  .empty .big {
+    font-size: 32px;
+    display: block;
+    margin-bottom: 8px;
+  }
 
   /* 底部操作 */
   .footer-actions {
     display: flex;
     justify-content: flex-end;
-    margin-top: 14px;
+    margin-top: 10px;
   }
   .clear-btn {
-    border: none;
+    border: 1px solid transparent;
     background: transparent;
     color: var(--muted);
-    font-size: 13px;
-    cursor: pointer;
-    padding: 6px 10px;
-    border-radius: 8px;
-    transition: all .15s;
-  }
-  .clear-btn:hover { color: var(--danger); background: #fdecec; }
-
-  .hint { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
-
-  /* 同步状态与设置 */
-  .header-wrap { position: relative; }
-  .gear-btn {
-    border: 1px solid var(--line);
-    background: var(--card);
-    color: var(--muted);
-    font-size: 16px;
-    width: 34px; height: 34px;
-    border-radius: 10px;
-    cursor: pointer;
-    position: absolute;
-    right: 0; top: -2px;
-    transition: all .15s;
-  }
-  .gear-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .sync-bar {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    margin-top: 10px;
     font-size: 12px;
-    color: var(--muted);
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 7px;
+    transition: all .15s;
   }
-  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #c3c8d4; flex-shrink: 0; }
-  .sync-dot.on { background: #10b981; }
-  .sync-dot.err { background: #ef4444; }
-  .sync-dot.syncing { background: #f59e0b; }
+  .clear-btn:hover {
+    color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  .hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 14px;
+    line-height: 1.6;
+  }
 
   /* 弹窗 */
   .modal-overlay {
-    position: fixed; inset: 0;
-    background: rgba(20, 24, 40, .45);
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 100;
+    z-index: 200;
     padding: 16px;
   }
   .modal-overlay.show { display: flex; }
   .modal {
     background: var(--card);
-    border-radius: 16px;
-    padding: 22px 20px;
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 20px;
     width: 100%;
-    max-width: 420px;
-    box-shadow: 0 10px 40px rgba(20, 24, 40, .25);
-    animation: pop .18s ease;
+    max-width: 440px;
+    box-shadow: var(--shadow-lg);
     max-height: 90vh;
     overflow-y: auto;
   }
-  @keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
-  .modal h3 { font-size: 17px; margin-bottom: 4px; }
-  .modal .sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
-  .modal label { display: block; font-size: 13px; margin: 12px 0 6px; color: var(--text); }
-  .modal input,
-  .modal textarea,
-  .modal select {
+  .modal.wide { max-width: 520px; }
+  .modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .modal .sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+  .modal label.field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 10px 0 5px;
+    color: var(--text-secondary);
+  }
+  .modal input[type="text"],
+  .modal input[type="date"],
+  .modal input[type="time"],
+  .modal select,
+  .modal textarea {
     width: 100%;
     border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 14px;
-    background: #fafbff;
-    outline: none;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
     font-family: inherit;
+    background: var(--input-bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .modal textarea {
+    min-height: 76px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .modal input:focus, .modal select:focus, .modal textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  /* 子任务列表 */
+  .subtask-box {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    background: var(--bg-subtle);
+  }
+  .subtask-add-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .subtask-add-row input {
+    flex: 1;
+    padding: 6px 9px !important;
+    font-size: 12px !important;
+  }
+  .subtask-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .subtask-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .subtask-item label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
     color: var(--text);
   }
-  .modal input:focus,
-  .modal textarea:focus,
-  .modal select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .modal textarea { resize: vertical; min-height: 64px; }
-  .modal .note { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
-  .modal .btn-row { display: flex; gap: 8px; margin-top: 18px; }
+  .subtask-item span.done-text {
+    text-decoration: line-through;
+    color: var(--done);
+  }
+  .subtask-del {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 0 4px;
+  }
+  .subtask-del:hover { color: var(--danger); }
+
+  .modal .note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.55;
+  }
+  .modal .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
   .modal .btn {
     flex: 1;
     border: none;
-    border-radius: 10px;
-    padding: 10px 0;
-    font-size: 14px;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition: all .15s;
   }
   .modal .btn.primary { background: var(--accent); color: #fff; }
-  .modal .btn.primary:hover { background: #4f52e0; }
-  .modal .btn.ghost { background: #f0f1f6; color: var(--text); }
-  .modal .btn.ghost:hover { background: #e6e8f0; }
-  .modal .btn.danger { background: #fdecec; color: var(--danger); }
-  .modal .btn.danger:hover { background: #fbd9d9; }
-  .modal .status { font-size: 12px; margin-top: 12px; min-height: 16px; }
-  .modal .status.ok { color: #16a34a; }
-  .modal .status.err { color: #dc2626; }
-
-  /* 添加表单的备注行 */
-  .notes-row { margin-top: 10px; }
-  .notes-row input {
-    width: 100%;
+  .modal .btn.primary:hover { background: var(--accent-hover); }
+  .modal .btn.ghost {
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 9px 14px;
-    font-size: 13px;
-    background: #fafbff;
-    outline: none;
-    transition: border .15s, box-shadow .15s;
   }
-  .notes-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-
-  /* 编辑弹窗两列布局 */
-  .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 12px; }
-  .edit-grid .field { min-width: 0; }
-  .edit-grid .field label { margin: 0 0 4px; }
+  .modal .btn.ghost:hover { border-color: var(--line-strong); color: var(--text); }
+  .modal .btn.danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .modal .btn.danger:hover { filter: brightness(.96); }
+  .modal .status {
+    font-size: 12px;
+    margin-top: 10px;
+    min-height: 16px;
+  }
+  .modal .status.ok { color: var(--ok); }
+  .modal .status.err { color: var(--danger); }
 
   /* 移动端适配 */
-  @media (max-width: 480px) {
-    body { padding: 16px 12px 60px; }
+  @media (max-width: 540px) {
+    body { padding: 14px 12px 72px; }
     .add-row input[type="text"],
     .opts-row input[type="time"],
-    .opts-row input[type="datetime-local"],
     .opts-row input[type="text"].cat,
-    .opts-row select { font-size: 16px; }
-    .add-btn { padding: 0 16px; }
-    .check { width: 26px; height: 26px; }
-    .nav-btn { width: 40px; height: 40px; }
-    .date-label { min-width: 0; font-size: 16px; }
-    .del-btn { visibility: visible; }
-    .act-btn { width: 34px; height: 34px; font-size: 16px; }
-    .notes-row input { font-size: 16px; }
-    .edit-grid { grid-template-columns: 1fr; }
-    .subtask-edit-row { flex-wrap: wrap; }
-    .subtask-edit-row .st-title { flex: 1 1 100%; }
-    .subtask-edit-row .st-date { flex: 1; width: auto; }
-    .toast { bottom: 22px; }
+    .opts-row select,
+    .modal input,
+    .modal select,
+    .modal textarea { font-size: 16px; }
+    .add-btn { padding: 0 15px; }
+    .date-nav { flex-wrap: wrap; }
+    .date-label { min-width: 0; font-size: 14px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .alert-banner { flex-direction: column; align-items: stretch; }
   }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="header-wrap">
-    <div class="app-title"><span class="emoji">🗓️</span> 每日任务规划</div>
-    <button class="gear-btn" id="syncBtn" title="同步设置">⚙️</button>
-    <div class="sync-bar"><span class="sync-dot" id="syncDot"></span><span id="syncText">未配置同步</span></div>
+    <div class="header-top">
+      <div class="app-title"><span>🗓️</span> <span>每日任务规划</span></div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeBtn" title="切换浅色/深色模式" aria-label="切换浅色/深色模式">🌙</button>
+        <button class="icon-btn" id="syncBtn" title="同步设置" aria-label="同步设置">⚙️</button>
+      </div>
+    </div>
+    <div class="sync-bar">
+      <div class="sync-status-left">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">未配置同步</span>
+      </div>
+      <div class="reminder-bar-mini">
+        <button class="mini-link" id="soundToggleBtn" title="切换网页提醒提示音">🔔 提示音：开</button>
+        <button class="mini-link" id="notifPermBtn" title="请求浏览器桌面/系统通知权限">📢 通知：检查中</button>
+      </div>
+    </div>
   </header>
+
+  <div class="alert-banner" id="alertBanner">
+    <div class="alert-banner-msg" id="alertBannerMsg"></div>
+    <div class="alert-banner-actions">
+      <button class="pill-btn primary" id="alertJumpBtn">查看任务</button>
+      <button class="pill-btn" id="alertDismissBtn">知道了</button>
+    </div>
+  </div>
 
   <div class="tabs">
     <button class="tab active" id="tabDay">每日任务</button>
@@ -598,95 +991,114 @@
   </div>
 
   <div id="dayView">
-
-  <div class="date-nav">
-    <button class="nav-btn" id="prevBtn" title="前一天">‹</button>
-    <div class="date-label" id="dateLabel"></div>
-    <button class="nav-btn" id="nextBtn" title="后一天">›</button>
-    <button class="today-btn" id="todayBtn">回到今天</button>
-  </div>
-
-  <div class="progress-card">
-    <div class="progress-head">
-      <span class="progress-text">今日完成进度</span>
-      <span class="progress-count"><span class="num" id="doneNum">0</span> / <span id="totalNum">0</span> 项</span>
+    <div class="date-nav">
+      <div class="date-nav-group">
+        <button class="nav-btn" id="prevBtn" title="前一天">‹</button>
+        <button class="nav-btn" id="nextBtn" title="后一天">›</button>
+        <button class="today-btn" id="todayBtn">回到今天</button>
+      </div>
+      <div class="date-label" id="dateLabel"></div>
     </div>
-    <div class="bar"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
-  </div>
 
-  <div class="add-card">
-    <div class="add-row">
-      <input type="text" id="titleInput" placeholder="输入任务内容，回车快速添加…" maxlength="100">
-      <button class="add-btn" id="addBtn">添加</button>
+    <div class="progress-card">
+      <div class="progress-head">
+        <span class="progress-text" id="progressSummaryText">今日完成进度</span>
+        <span class="progress-count"><span class="num" id="doneNum">0</span> / <span id="totalNum">0</span> 项</span>
+      </div>
+      <div class="bar"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
     </div>
-    <div class="opts-row">
-      <span><label>⏰ 开始</label><input type="time" id="startTimeInput"></span>
-      <span><label>结束</label><input type="time" id="endTimeInput"></span>
-      <span><label>⏳ 截止</label><input type="datetime-local" id="deadlineInput"></span>
-      <span><label>⏱ 时长</label>
-        <select id="durationSelect">
-          <option value="0" selected>不设</option>
-          <option value="15">15分钟</option>
-          <option value="30">30分钟</option>
-          <option value="45">45分钟</option>
-          <option value="60">1小时</option>
-          <option value="90">1.5小时</option>
-          <option value="120">2小时</option>
-          <option value="180">3小时</option>
-          <option value="240">4小时</option>
-        </select>
-      </span>
-      <span><label>🎯 重要度</label>
-        <select id="prioritySelect">
-          <option value="high">高</option>
-          <option value="medium" selected>中</option>
-          <option value="low">低</option>
-        </select>
-      </span>
-      <span><label>🏷️ 分类</label>
-        <input type="text" class="cat" id="categoryInput" list="categoryPresets" placeholder="如：工作">
-      </span>
-      <span><label>🔁 重复</label>
-        <select id="repeatSelect">
-          <option value="none">不重复</option>
-          <option value="daily">每天</option>
-          <option value="weekly">每周</option>
-          <option value="monthly">每月</option>
-        </select>
-      </span>
+
+    <div class="overdue-card" id="overdueCard">
+      <div class="overdue-head">
+        <button class="overdue-title-btn" id="overdueToggleBtn" type="button">
+          <span id="overdueArrow">▾</span>
+          <span>往期未完成任务</span>
+          <span class="overdue-badge" id="overdueCountBadge">0</span>
+        </button>
+        <button class="pill-btn primary" id="moveAllOverdueBtn" type="button">全部顺延到今天</button>
+      </div>
+      <ul class="overdue-list" id="overdueList"></ul>
     </div>
-    <div class="notes-row">
-      <input type="text" id="notesInput" maxlength="500" placeholder="📝 备注（可选）">
+
+    <div class="add-card">
+      <div class="add-row">
+        <input type="text" id="titleInput" placeholder="输入任务内容，回车快速添加…" maxlength="120">
+        <button class="add-btn" id="addBtn">添加</button>
+      </div>
+      <div class="opts-row">
+        <span class="opt-field"><label>⏰ 开始</label><input type="time" id="startTimeInput"></span>
+        <span class="opt-field"><label>结束</label><input type="time" id="endTimeInput"></span>
+        <span class="opt-field"><label>⏱ 时长</label>
+          <select id="durationSelect">
+            <option value="0" selected>不设</option>
+            <option value="15">15分钟</option>
+            <option value="30">30分钟</option>
+            <option value="45">45分钟</option>
+            <option value="60">1小时</option>
+            <option value="90">1.5小时</option>
+            <option value="120">2小时</option>
+            <option value="180">3小时</option>
+            <option value="240">4小时</option>
+          </select>
+        </span>
+        <span class="opt-field"><label>🔔 提醒</label>
+          <select id="remindSelect">
+            <option value="-1">不提醒</option>
+            <option value="0" selected>准点</option>
+            <option value="5">提前5分钟</option>
+            <option value="10">提前10分钟</option>
+            <option value="15">提前15分钟</option>
+            <option value="30">提前30分钟</option>
+          </select>
+        </span>
+        <span class="opt-field"><label>🎯 重要度</label>
+          <select id="prioritySelect">
+            <option value="high">高</option>
+            <option value="medium" selected>中</option>
+            <option value="low">低</option>
+          </select>
+        </span>
+        <span class="opt-field"><label>🏷️ 分类</label>
+          <input type="text" class="cat" id="categoryInput" list="categoryPresets" placeholder="如：工作">
+        </span>
+        <span class="opt-field"><label>🔁 重复</label>
+          <select id="repeatSelect">
+            <option value="none">不重复</option>
+            <option value="daily">每天</option>
+            <option value="weekly">每周</option>
+            <option value="monthly">每月</option>
+          </select>
+        </span>
+      </div>
     </div>
-  </div>
 
-  <div class="filter-row" id="filterRow"></div>
+    <div class="filter-row" id="filterRow"></div>
 
-  <ul class="task-list" id="taskList"></ul>
-  <div class="empty" id="emptyState" style="display:none;">
-    <span class="big">🌤️</span>
-    这一天还没有任务<br>在上方输入框添加一个吧
-  </div>
+    <ul class="task-list" id="taskList"></ul>
+    <div class="empty" id="emptyState" style="display:none;">
+      <span class="big">📋</span>
+      这一天还没有任务，在上方添加一个吧
+    </div>
 
-  <div class="footer-actions">
-    <button class="clear-btn" id="clearBtn">清除已完成</button>
-  </div>
+    <div class="footer-actions">
+      <button class="clear-btn" id="clearBtn">清除已完成</button>
+    </div>
 
-  <div class="hint">💾 数据自动保存在本地浏览器 · 双击任务标题可快速改名 · ✏️ 编辑全部字段和备注 · 左侧颜色条表示重要度（红=高 黄=中 蓝=低）· 📥 退回待办池 · ⏩ 跳过重复任务的这一天</div>
-
+    <div class="hint">
+      点击标题或 ✎ 打开详情编辑（备注 / 子任务 / 提醒） · 左侧颜色条表示重要度（红=高 黄=中 蓝=低） · 📥 退回待办池 · ⏩ 跳过重复任务的这一天
+    </div>
   </div><!-- /dayView -->
 
   <div id="backlogView" style="display:none">
     <div class="add-card">
       <div class="add-row">
-        <input type="text" id="bTitleInput" placeholder="记一件待办，稍后再安排…" maxlength="100">
+        <input type="text" id="bTitleInput" placeholder="记一件待办，稍后再安排…" maxlength="120">
         <button class="add-btn" id="bAddBtn">添加</button>
       </div>
       <div class="opts-row">
-        <span><label>⏰ 开始</label><input type="time" id="bStartTimeInput"></span>
-        <span><label>结束</label><input type="time" id="bEndTimeInput"></span>
-        <span><label>⏳ 截止</label><input type="datetime-local" id="bDeadlineInput"></span>
-        <span><label>⏱ 时长</label>
+        <span class="opt-field"><label>⏰ 开始</label><input type="time" id="bStartTimeInput"></span>
+        <span class="opt-field"><label>结束</label><input type="time" id="bEndTimeInput"></span>
+        <span class="opt-field"><label>⏱ 时长</label>
           <select id="bDurationSelect">
             <option value="0" selected>不设</option>
             <option value="15">15分钟</option>
@@ -699,111 +1111,77 @@
             <option value="240">4小时</option>
           </select>
         </span>
-        <span><label>🎯 重要度</label>
+        <span class="opt-field"><label>🔔 提醒</label>
+          <select id="bRemindSelect">
+            <option value="-1">不提醒</option>
+            <option value="0" selected>准点</option>
+            <option value="5">提前5分钟</option>
+            <option value="10">提前10分钟</option>
+            <option value="15">提前15分钟</option>
+            <option value="30">提前30分钟</option>
+          </select>
+        </span>
+        <span class="opt-field"><label>🎯 重要度</label>
           <select id="bPrioritySelect">
             <option value="high">高</option>
             <option value="medium" selected>中</option>
             <option value="low">低</option>
           </select>
         </span>
-        <span><label>🏷️ 分类</label>
+        <span class="opt-field"><label>🏷️ 分类</label>
           <input type="text" class="cat" id="bCategoryInput" list="categoryPresets" placeholder="如：工作">
         </span>
-      </div>
-      <div class="notes-row">
-        <input type="text" id="bNotesInput" maxlength="500" placeholder="📝 备注（可选）">
       </div>
     </div>
 
     <ul class="task-list" id="backlogList"></ul>
     <div class="empty" id="backlogEmpty" style="display:none;">
       <span class="big">📥</span>
-      待办池是空的<br>把还没决定哪天做的事先扔进来
+      待办池是空的，把还没决定哪天做的事先扔进来
     </div>
 
     <div class="footer-actions">
       <button class="clear-btn" id="bClearBtn">清除已完成</button>
     </div>
 
-    <div class="hint">📥 待办池 · 点 📅 指定到某一天 · ✏️ 编辑全部字段和备注 · 双击标题可快速改名</div>
+    <div class="hint">📥 待办池 · 点 📅 指定到某一天 · 点标题或 ✎ 编辑详情与子任务</div>
   </div><!-- /backlogView -->
 
-  <!-- datalist 必须放在两个视图之外：日视图隐藏时，里面的 datalist 会失效 -->
   <datalist id="categoryPresets"></datalist>
 </div>
 
-<div class="modal-overlay" id="syncModal">
-  <div class="modal">
-    <h3>☁️ 同步设置</h3>
-    <div class="sub">配置后，手机和电脑将共享同一份任务数据（需先部署后端，见部署说明）</div>
-    <label>Supabase 网址（URL）</label>
-    <input type="text" id="cfgUrl" placeholder="https://xxxx.supabase.co" autocomplete="off">
-    <label>anon 公开密钥（API Key）</label>
-    <input type="text" id="cfgKey" placeholder="eyJhbGciOi…" autocomplete="off">
-    <label>同步密钥（自定义，两台设备填相同即可）</label>
-    <input type="text" id="cfgSyncKey" placeholder="例如：my-todo-2026" autocomplete="off">
-    <div class="note">同步密钥相当于「房间名」：手机和电脑填相同的值才会看到同一份数据。请设一个别人猜不到的值。</div>
-    <div class="btn-row">
-      <button class="btn primary" id="cfgSave">保存并启用同步</button>
-      <button class="btn ghost" id="cfgClose">关闭</button>
-    </div>
-    <button class="btn danger" id="cfgDisable" style="width:100%;margin-top:8px;">断开同步（仅用本地）</button>
-    <div class="status" id="cfgStatus"></div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="dateModal">
-  <div class="modal">
-    <h3>📅 安排到哪一天？</h3>
-    <div class="sub" id="dateModalTask"></div>
-    <label>日期</label>
-    <input type="date" id="dateModalInput">
-    <div class="opts-row" style="margin-top:12px;">
-      <button class="today-btn" data-quick="today">今天</button>
-      <button class="today-btn" data-quick="tomorrow">明天</button>
-      <button class="today-btn" data-quick="sat">周六</button>
-    </div>
-    <div class="btn-row">
-      <button class="btn primary" id="dateModalOk">加入</button>
-      <button class="btn ghost" id="dateModalCancel">取消</button>
-    </div>
-    <div class="status" id="dateModalStatus"></div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="repeatModal">
-  <div class="modal">
-    <h3>🗑️ 删除重复任务</h3>
-    <div class="sub" id="repeatModalTask"></div>
-    <div class="btn-row">
-      <button class="btn primary" id="repeatSkipOnce">只删这一天</button>
-      <button class="btn ghost" id="repeatCancel">取消</button>
-    </div>
-    <button class="btn danger" id="repeatDeleteAll" style="width:100%;margin-top:8px;">删除整个重复任务</button>
-    <div class="note" id="repeatModalNote"></div>
-  </div>
-</div>
-
+<!-- 完整编辑弹窗 -->
 <div class="modal-overlay" id="editModal">
-  <div class="modal">
-    <h3>✏️ 编辑任务</h3>
-    <div class="sub" id="editModalSub"></div>
+  <div class="modal wide">
+    <h3 id="editModalTitle">✏️ 编辑任务</h3>
+    <div class="sub" id="editModalSub">支持修改时间、提醒时机、备注及子任务清单</div>
 
-    <label>任务名</label>
-    <input type="text" id="editTitle" maxlength="100">
+    <label class="field-label">任务标题</label>
+    <input type="text" id="editTitleInput" maxlength="120">
 
-    <label>备注</label>
-    <textarea id="editNotes" rows="3" maxlength="500" placeholder="补充说明、链接、步骤…"></textarea>
+    <div class="grid-2" id="editDateRow">
+      <div>
+        <label class="field-label">安排日期（留空则放回待办池）</label>
+        <input type="date" id="editDateInput">
+      </div>
+      <div>
+        <label class="field-label">分类</label>
+        <input type="text" id="editCategoryInput" list="categoryPresets" placeholder="如：工作">
+      </div>
+    </div>
 
-    <label>日期</label>
-    <input type="date" id="editDate">
-    <div class="note" id="editDateNote" style="margin-top:4px;"></div>
-
-    <div class="edit-grid">
-      <div class="field"><label>开始时间</label><input type="time" id="editStartTime"></div>
-      <div class="field"><label>结束时间</label><input type="time" id="editEndTime"></div>
-      <div class="field"><label>时长</label>
-        <select id="editDuration">
+    <div class="grid-3">
+      <div>
+        <label class="field-label">开始时间</label>
+        <input type="time" id="editStartInput">
+      </div>
+      <div>
+        <label class="field-label">结束时间</label>
+        <input type="time" id="editEndInput">
+      </div>
+      <div>
+        <label class="field-label">预计时长</label>
+        <select id="editDurationSelect">
           <option value="0">不设</option>
           <option value="15">15分钟</option>
           <option value="30">30分钟</option>
@@ -815,53 +1193,102 @@
           <option value="240">4小时</option>
         </select>
       </div>
-      <div class="field"><label>截止时间</label><input type="datetime-local" id="editDeadline"></div>
-      <div class="field"><label>重要度</label>
-        <select id="editPriority">
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label class="field-label">重要度</label>
+        <select id="editPrioritySelect">
           <option value="high">高</option>
           <option value="medium">中</option>
           <option value="low">低</option>
         </select>
       </div>
-      <div class="field"><label>分类</label>
-        <input type="text" id="editCategory" list="categoryPresets" placeholder="如：工作">
-      </div>
-      <div class="field"><label>重复</label>
-        <select id="editRepeat">
-          <option value="none">不重复</option>
-          <option value="daily">每天</option>
-          <option value="weekly">每周</option>
-          <option value="monthly">每月</option>
+      <div>
+        <label class="field-label">开始时间提醒</label>
+        <select id="editRemindSelect">
+          <option value="-1">不提醒</option>
+          <option value="0">准点提醒</option>
+          <option value="5">提前 5 分钟</option>
+          <option value="10">提前 10 分钟</option>
+          <option value="15">提前 15 分钟</option>
+          <option value="30">提前 30 分钟</option>
         </select>
       </div>
     </div>
-    <div class="note" id="editRepeatNote"></div>
 
-    <label>子任务</label>
-    <div class="note" style="margin-top:0;">填写日期后仍会保留在待办池并标记「已安排」，同时在「每日任务」里生成一条对应任务；取消日期会删除那条任务。</div>
-    <div id="subtaskEditList" class="subtask-edit-list"></div>
-    <div class="subtask-add-row">
-      <input type="text" id="subtaskNewInput" maxlength="100" placeholder="输入子任务后回车或点添加…">
-      <button type="button" class="btn ghost" id="subtaskAddBtn">添加</button>
+    <label class="field-label">备注</label>
+    <textarea id="editNoteInput" placeholder="记录背景、链接或补充说明…"></textarea>
+
+    <label class="field-label">子任务清单</label>
+    <div class="subtask-box">
+      <div class="subtask-add-row">
+        <input type="text" id="subtaskNewInput" placeholder="添加子步骤，按回车加入…" maxlength="80">
+        <button type="button" class="pill-btn primary" id="subtaskAddBtn">添加步骤</button>
+      </div>
+      <ul class="subtask-list" id="subtaskList"></ul>
     </div>
 
     <div class="btn-row">
-      <button class="btn primary" id="editModalOk">保存</button>
-      <button class="btn ghost" id="editModalCancel">取消</button>
+      <button type="button" class="btn primary" id="editSaveBtn">保存修改</button>
+      <button type="button" class="btn ghost" id="editCancelBtn">取消</button>
     </div>
     <div class="status" id="editModalStatus"></div>
   </div>
 </div>
 
-<div class="modal-overlay" id="subtaskPrompt">
+<!-- 同步设置弹窗 -->
+<div class="modal-overlay" id="syncModal">
   <div class="modal">
-    <h3>🧩 设置子任务？</h3>
-    <div class="sub" id="subtaskPromptTask"></div>
-    <div class="note">子任务可以分别勾选完成，也可以单独安排日期。安排后仍会保留在待办池，并标记为「已安排」。</div>
+    <h3>☁️ 同步设置</h3>
+    <div class="sub">配置后，手机和电脑将共享同一份任务数据（需先部署后端，见部署说明）</div>
+    <label class="field-label">Supabase 网址（URL）</label>
+    <input type="text" id="cfgUrl" placeholder="https://xxxx.supabase.co" autocomplete="off">
+    <label class="field-label">anon 公开密钥（API Key）</label>
+    <input type="text" id="cfgKey" placeholder="eyJhbGciOi…" autocomplete="off">
+    <label class="field-label">同步密钥（自定义，两台设备填相同即可）</label>
+    <input type="text" id="cfgSyncKey" placeholder="例如：my-todo-2026" autocomplete="off">
+    <div class="note">同步密钥相当于「房间名」：手机和电脑填相同的值才会看到同一份数据。请设一个别人猜不到的值。</div>
     <div class="btn-row">
-      <button class="btn primary" id="subtaskPromptYes">设置子任务</button>
-      <button class="btn ghost" id="subtaskPromptNo">暂不</button>
+      <button class="btn primary" id="cfgSave">保存并启用同步</button>
+      <button class="btn ghost" id="cfgClose">关闭</button>
     </div>
+    <button class="btn danger" id="cfgDisable" style="width:100%;margin-top:8px;">断开同步（仅用本地）</button>
+    <div class="status" id="cfgStatus"></div>
+  </div>
+</div>
+
+<!-- 安排日期弹窗 -->
+<div class="modal-overlay" id="dateModal">
+  <div class="modal">
+    <h3>📅 安排到哪一天？</h3>
+    <div class="sub" id="dateModalTask"></div>
+    <label class="field-label">日期</label>
+    <input type="date" id="dateModalInput">
+    <div class="opts-row" style="margin-top:10px;">
+      <button type="button" class="today-btn" data-quick="today">今天</button>
+      <button type="button" class="today-btn" data-quick="tomorrow">明天</button>
+      <button type="button" class="today-btn" data-quick="sat">周六</button>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="dateModalOk">加入</button>
+      <button type="button" class="btn ghost" id="dateModalCancel">取消</button>
+    </div>
+    <div class="status" id="dateModalStatus"></div>
+  </div>
+</div>
+
+<!-- 重复任务删除弹窗 -->
+<div class="modal-overlay" id="repeatModal">
+  <div class="modal">
+    <h3>🗑️ 删除重复任务</h3>
+    <div class="sub" id="repeatModalTask"></div>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="repeatSkipOnce">只删这一天</button>
+      <button type="button" class="btn ghost" id="repeatCancel">取消</button>
+    </div>
+    <button type="button" class="btn danger" id="repeatDeleteAll" style="width:100%;margin-top:8px;">删除整个重复任务</button>
+    <div class="note" id="repeatModalNote"></div>
   </div>
 </div>
 
@@ -872,23 +1299,30 @@
   'use strict';
 
   var STORAGE_KEY = 'dailyTaskPlanner.v1';
-  var CATEGORY_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b'];
+  var THEME_KEY = 'dailyTaskPlanner.theme';
+  var PREF_KEY = 'dailyTaskPlanner.reminderPrefs';
+  var CATEGORY_COLORS = ['#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#475569'];
   var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
   var DEFAULT_CATEGORIES = ['工作', '学习', '生活', '健康', '其他'];
 
   var state = {
-    tasks: [],        // 一次性任务
-    rules: [],        // 重复任务规则
-    completions: {},  // 重复任务按日期记录完成情况: key = ruleId_date
+    tasks: [],
+    rules: [],
+    completions: {},
     categories: DEFAULT_CATEGORIES.slice(),
-    rev: 0            // 同步版本号（越大越新）
+    rev: 0
   };
   var currentDate = todayStr();
   var filterCategory = '全部';
   var nextId = Date.now();
-  var activeTab = 'day';        // 'day' | 'backlog'
-  var pendingAssignId = null;   // 日期模态框当前正在安排的任务 id
-  var expandedTasks = {};       // 展开了子任务的任务 id（仅本次会话）
+  var activeTab = 'day';
+  var pendingAssignId = null;
+  var pendingRepeatId = null;
+  var editingTarget = null;       // { id, kind, subtasks: [] }
+  var overdueCollapsed = false;
+  var notifiedKeys = {};          // 本地去重：date_id_remindBefore
+
+  var reminderPrefs = loadReminderPrefs();
 
   // ---------- 工具函数 ----------
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -902,13 +1336,19 @@
     var d = parseDate(str);
     return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 · 周' + WEEKDAYS[d.getDay()];
   }
-  // 给 "HH:MM" 加上分钟数。刻意不跨天 —— 这毕竟是个「每日」任务表，
-  // 22:00 + 4 小时停在 23:59，比显示成第二天的 02:00 更符合直觉。
-  function addMinutes(hhmm, minutes) {
+  function hhmmToMinutes(hhmm) {
+    if (!hhmm || !/^\d{2}:\d{2}$/.test(hhmm)) return null;
     var p = hhmm.split(':');
-    var total = (+p[0]) * 60 + (+p[1]) + minutes;
-    if (total > 1439) total = 1439;
-    return pad(Math.floor(total / 60)) + ':' + pad(total % 60);
+    return (+p[0]) * 60 + (+p[1]);
+  }
+  function minutesToHhmm(mins) {
+    var m = Math.max(0, Math.min(1439, Math.round(mins)));
+    return pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  }
+  function addMinutes(hhmm, minutes) {
+    var base = hhmmToMinutes(hhmm);
+    if (base === null) return '';
+    return minutesToHhmm(base + minutes);
   }
   function formatDuration(min) {
     if (!min) return '';
@@ -916,28 +1356,10 @@
     var h = min / 60;
     return (h % 1 === 0 ? h : Math.round(h * 10) / 10) + '小时';
   }
-  // 截止时间用 datetime-local 的 "YYYY-MM-DDTHH:MM"（本地时间）。
-  // 兼容上一版的纯时刻 "HH:MM"：按任务/规则所在日期补全。
-  function resolveDeadline(raw, fallbackDate) {
-    if (!raw) return null;
-    if (raw.indexOf('T') !== -1) return raw;
-    return fallbackDate ? fallbackDate + 'T' + raw : null;
-  }
-  // 重复任务只保留时刻，日期换成这一次出现的日期
-  function deadlineForOccurrence(raw, dateStr) {
-    if (!raw) return null;
-    var time = raw.indexOf('T') !== -1 ? raw.split('T')[1] : raw;
-    return dateStr + 'T' + time;
-  }
-  function formatDeadline(dt) {
-    var p = dt.split('T');
-    var d = parseDate(p[0]);
-    var label = isNaN(d.getTime()) ? p[0] : (d.getMonth() + 1) + '月' + d.getDate() + '日';
-    return label + ' ' + (p[1] || '');
-  }
-  function isDeadlinePast(dt) {
-    var ts = new Date(dt).getTime();
-    return !isNaN(ts) && ts < Date.now();
+  function formatRemindLabel(rem) {
+    if (typeof rem !== 'number' || rem < 0) return '';
+    if (rem === 0) return '准点提醒';
+    return '提前' + rem + '分提醒';
   }
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -945,21 +1367,186 @@
     });
   }
   function categoryColor(name) {
-    if (!name) return '#94a3b8';
+    if (!name) return '#64748b';
     var h = 0;
     for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
     return CATEGORY_COLORS[h % CATEGORY_COLORS.length];
   }
+  function isValidDateStr(v) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    return toDateStr(parseDate(v)) === v;
+  }
+  function shortDate(str) {
+    var d = parseDate(str);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  }
+
+  // ---------- 主题切换（浅色 / 深色） ----------
+  function getSystemTheme() {
+    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  function getSavedTheme() {
+    try {
+      var t = localStorage.getItem(THEME_KEY);
+      if (t === 'light' || t === 'dark') return t;
+    } catch (e) {}
+    return getSystemTheme();
+  }
+  function applyTheme(theme) {
+    var mode = (theme === 'dark') ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', mode);
+    try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+    var btn = document.getElementById('themeBtn');
+    if (btn) {
+      btn.textContent = mode === 'dark' ? '☀️' : '🌙';
+      btn.title = mode === 'dark' ? '切换到浅色模式' : '切换到深色模式';
+    }
+  }
+
+  // ---------- 提醒偏好与声音/系统通知 ----------
+  function loadReminderPrefs() {
+    try {
+      var raw = localStorage.getItem(PREF_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        return { sound: p.sound !== false };
+      }
+    } catch (e) {}
+    return { sound: true };
+  }
+  function saveReminderPrefs() {
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(reminderPrefs)); } catch (e) {}
+  }
+  function updateReminderTopUI() {
+    var soundBtn = document.getElementById('soundToggleBtn');
+    if (soundBtn) {
+      soundBtn.textContent = reminderPrefs.sound ? '🔔 提示音：开' : '🔕 提示音：关';
+    }
+    var permBtn = document.getElementById('notifPermBtn');
+    if (!permBtn) return;
+    if (!('Notification' in window)) {
+      permBtn.textContent = '📢 通知：不支持';
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      permBtn.textContent = '📢 通知：已允许';
+    } else if (Notification.permission === 'denied') {
+      permBtn.textContent = '📢 通知：已屏蔽';
+    } else {
+      permBtn.textContent = '📢 通知：点此开启';
+    }
+  }
+  function playChime() {
+    if (!reminderPrefs.sound) return;
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var notes = [659.25, 880]; // E5 -> A5
+      notes.forEach(function (freq, idx) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        var start = ctx.currentTime + idx * 0.14;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.34);
+      });
+    } catch (e) {}
+  }
+  function triggerSystemNotification(title, body) {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'granted') {
+      try {
+        new Notification(title, { body: body, tag: 'daily-task-planner-' + Date.now() });
+      } catch (e) {}
+    }
+  }
+  function showAlertBanner(task) {
+    var banner = document.getElementById('alertBanner');
+    var msg = document.getElementById('alertBannerMsg');
+    if (!banner || !msg) return;
+    var remText = task.remindBefore > 0 ? ('将在 ' + task.remindBefore + ' 分钟后（' + task.startTime + '）开始') : ('已到开始时间（' + task.startTime + '）');
+    msg.textContent = '⏰ 提醒：「' + task.title + '」' + remText;
+    banner.setAttribute('data-date', todayStr());
+    banner.classList.add('show');
+  }
+  function checkDueReminders() {
+    var now = new Date();
+    var today = toDateStr(now);
+    var nowMins = now.getHours() * 60 + now.getMinutes();
+    var candidates = getViewTasks(today);
+    var fired = null;
+
+    candidates.forEach(function (t) {
+      if (t.completed || !t.startTime) return;
+      var rem = (typeof t.remindBefore === 'number') ? t.remindBefore : 0;
+      if (rem < 0) return;
+      var startMins = hhmmToMinutes(t.startTime);
+      if (startMins === null) return;
+      var triggerMin = startMins - rem;
+      // 在触发分钟到触发后 2 分钟窗口内触发，防止秒级或后台切回错过
+      if (nowMins >= triggerMin && nowMins <= triggerMin + 2) {
+        var key = today + '_' + t.kind + '_' + t.id + '_' + rem;
+        if (!notifiedKeys[key]) {
+          notifiedKeys[key] = true;
+          fired = t;
+        }
+      }
+    });
+
+    if (fired) {
+      playChime();
+      showAlertBanner(fired);
+      var body = fired.remindBefore > 0
+        ? ('开始时间 ' + fired.startTime + '（提前 ' + fired.remindBefore + ' 分钟）')
+        : ('开始时间 ' + fired.startTime);
+      triggerSystemNotification('任务提醒：' + fired.title, body);
+    }
+  }
 
   // ---------- 重复规则 ----------
   function occursOn(rule, dateStr) {
+    if (!rule || !rule.startDate) return false;
     if (dateStr < rule.startDate) return false;
-    // 被单独跳过的那一天不再出现，但规则本身继续生效
-    if (rule.skipDates && rule.skipDates.indexOf(dateStr) !== -1) return false;
+    if (Array.isArray(rule.skipDates) && rule.skipDates.indexOf(dateStr) !== -1) return false;
     if (rule.repeat === 'daily') return true;
     if (rule.repeat === 'weekly') return dayOfWeek(dateStr) === dayOfWeek(rule.startDate);
     if (rule.repeat === 'monthly') return dayOfMonth(dateStr) === dayOfMonth(rule.startDate);
     return false;
+  }
+
+  // ---------- 数据归一化 ----------
+  function normalizeSubtasks(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(function (s, idx) {
+      return {
+        id: (s && s.id) ? String(s.id) : ('sub_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
+        title: (s && s.title) ? String(s.title) : '',
+        done: !!(s && s.done)
+      };
+    }).filter(function (s) { return s.title.trim().length > 0; });
+  }
+
+  function normalizeTask(it) {
+    if (it.time && !it.startTime) { it.startTime = it.time; }
+    delete it.time;
+    if (!it.priority) it.priority = 'medium';
+    if (typeof it.createdAt !== 'number') it.createdAt = 0;
+    if (typeof it.note !== 'string') it.note = '';
+    it.subtasks = normalizeSubtasks(it.subtasks);
+    if (typeof it.remindBefore !== 'number') {
+      it.remindBefore = it.startTime ? 0 : -1;
+    }
+    return it;
+  }
+  function migrate(items) {
+    if (Array.isArray(items)) items.forEach(normalizeTask);
   }
 
   // ---------- 构建当前视图 ----------
@@ -967,7 +1554,6 @@
   var PRI_LABEL = { high: '高', medium: '中', low: '低' };
   var REPEAT_LABEL = { daily: '每天', weekly: '每周', monthly: '每月' };
 
-  // 排序用：priority 可能缺失（同步拉回来的旧数据），必须兜底，否则相减得到 NaN
   function prioRank(p) {
     var r = PRIORITY_ORDER[p];
     return typeof r === 'number' ? r : 1;
@@ -990,27 +1576,55 @@
   function getViewTasks(dateStr) {
     var list = [];
     state.tasks.forEach(function (t) {
-      // t.date 为 null 的是待办池条目，只认有日期的（显式写成两层，别让后来人改成模糊匹配）
-      if (t.date && t.date === dateStr) list.push({ id: t.id, title: t.title, notes: t.notes, subtasks: t.subtasks, subtaskOf: t.subtaskOf, startTime: t.startTime, endTime: t.endTime, duration: t.duration, deadline: resolveDeadline(t.deadline, t.date), category: t.category, priority: t.priority || 'medium', repeat: 'none', kind: 'once', completed: t.completed, createdAt: t.createdAt });
+      if (t.date && t.date === dateStr) {
+        normalizeTask(t);
+        list.push({
+          id: t.id, title: t.title, startTime: t.startTime, endTime: t.endTime,
+          duration: t.duration, category: t.category, priority: t.priority,
+          remindBefore: t.remindBefore, note: t.note, subtasks: t.subtasks,
+          repeat: 'none', kind: 'once', completed: !!t.completed, createdAt: t.createdAt
+        });
+      }
     });
     state.rules.forEach(function (r) {
       if (occursOn(r, dateStr)) {
+        normalizeTask(r);
         var key = r.id + '_' + dateStr;
-        list.push({ id: r.id, title: r.title, notes: r.notes, subtasks: r.subtasks, startTime: r.startTime, endTime: r.endTime, duration: r.duration, deadline: deadlineForOccurrence(r.deadline, dateStr), category: r.category, priority: r.priority || 'medium', repeat: r.repeat, kind: 'recurring', completed: !!state.completions[key], createdAt: r.createdAt });
+        list.push({
+          id: r.id, title: r.title, startTime: r.startTime, endTime: r.endTime,
+          duration: r.duration, category: r.category, priority: r.priority,
+          remindBefore: r.remindBefore, note: r.note, subtasks: r.subtasks,
+          repeat: r.repeat, kind: 'recurring', completed: !!state.completions[key], createdAt: r.createdAt
+        });
       }
     });
     list.sort(compareTasks);
     return list;
   }
 
-  // 待办池 = date 为空的任务。排序与日视图**刻意不同**：
-  // 收集箱的心智是「新收进来的在最上面」，所以 createdAt 用降序。
+  function getOverdueTasks(referenceDateStr) {
+    var today = todayStr();
+    if (referenceDateStr !== today) return [];
+    return state.tasks
+      .filter(function (t) { return t.date && t.date < today && !t.completed; })
+      .map(function (t) { normalizeTask(t); return t; })
+      .sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        return prioRank(a.priority) - prioRank(b.priority);
+      });
+  }
+
   function getBacklogTasks() {
     return state.tasks
-      .filter(function (t) { return !t.date && !t.subtaskOf; })
+      .filter(function (t) { return !t.date; })
       .map(function (t) {
         normalizeTask(t);
-        return { id: t.id, title: t.title, notes: t.notes, subtasks: t.subtasks, subtaskOf: t.subtaskOf, startTime: t.startTime, endTime: t.endTime, duration: t.duration, deadline: resolveDeadline(t.deadline, t.date), category: t.category, priority: t.priority || 'medium', repeat: 'none', kind: 'once', completed: !!t.completed, createdAt: t.createdAt };
+        return {
+          id: t.id, title: t.title, startTime: t.startTime, endTime: t.endTime,
+          duration: t.duration, category: t.category, priority: t.priority,
+          remindBefore: t.remindBefore, note: t.note, subtasks: t.subtasks,
+          repeat: 'none', kind: 'once', completed: !!t.completed, createdAt: t.createdAt
+        };
       })
       .sort(function (a, b) {
         var pd = prioRank(a.priority) - prioRank(b.priority);
@@ -1020,34 +1634,38 @@
   }
 
   // ---------- 渲染 ----------
-  // render() 是唯一的刷新入口，必须同时刷新两个视图。
-  // 因为 toggleTask / removeTask / startEdit 结尾统统是 commit(); render();
-  // 漏掉待办池就会产生「勾选没反应」「编辑框僵死在卡片上」这类 bug。
   function render() {
     renderDay();
+    renderOverdue();
     renderBacklog();
     renderTabs();
   }
 
   function renderDay() {
     var list = getViewTasks(currentDate);
-
-    // 日期
     var dateEl = document.getElementById('dateLabel');
     var isToday = currentDate === todayStr();
-    dateEl.innerHTML = formatDate(currentDate) + (isToday ? ' <span class="today-dot">· 今天</span>' : '');
+    dateEl.innerHTML = formatDate(currentDate) + (isToday ? '<span class="today-tag">今天</span>' : '');
 
-    // 进度
     var total = list.length;
     var done = list.filter(function (t) { return t.completed; }).length;
+    var totalMins = list.reduce(function (acc, t) {
+      if (t.duration) return acc + t.duration;
+      var s = hhmmToMinutes(t.startTime);
+      var e = hhmmToMinutes(t.endTime);
+      if (s !== null && e !== null && e > s) return acc + (e - s);
+      return acc;
+    }, 0);
+
+    var summaryLabel = isToday ? '今日完成进度' : '当日完成进度';
+    if (totalMins > 0) summaryLabel += ' · 预计 ' + formatDuration(totalMins);
+    document.getElementById('progressSummaryText').textContent = summaryLabel;
     document.getElementById('doneNum').textContent = done;
     document.getElementById('totalNum').textContent = total;
     document.getElementById('barFill').style.width = total ? (done / total * 100) + '%' : '0%';
 
-    // 筛选 chips
     renderFilter();
 
-    // 任务列表
     var filtered = list;
     if (filterCategory !== '全部') {
       filtered = list.filter(function (t) { return t.category === filterCategory; });
@@ -1055,12 +1673,40 @@
     renderList(document.getElementById('taskList'), document.getElementById('emptyState'), filtered, 'day');
   }
 
+  function renderOverdue() {
+    var card = document.getElementById('overdueCard');
+    var listEl = document.getElementById('overdueList');
+    var badge = document.getElementById('overdueCountBadge');
+    var arrow = document.getElementById('overdueArrow');
+    if (!card || !listEl) return;
+
+    var overdue = getOverdueTasks(currentDate);
+    if (!overdue.length) {
+      card.classList.remove('show');
+      return;
+    }
+
+    card.classList.add('show');
+    badge.textContent = overdue.length;
+    arrow.textContent = overdueCollapsed ? '▸' : '▾';
+    listEl.className = 'overdue-list' + (overdueCollapsed ? ' collapsed' : '');
+
+    listEl.innerHTML = overdue.map(function (t) {
+      return '<li class="overdue-item">' +
+        '<div class="overdue-item-main">' +
+          '<span class="overdue-from">' + escapeHtml(shortDate(t.date)) + '</span>' +
+          '<span class="overdue-item-title">' + escapeHtml(t.title) + '</span>' +
+        '</div>' +
+        '<button type="button" class="pill-btn" data-move-today="' + escapeHtml(t.id) + '">移到今天</button>' +
+      '</li>';
+    }).join('');
+  }
+
   function renderBacklog() {
     renderList(document.getElementById('backlogList'), document.getElementById('backlogEmpty'),
                getBacklogTasks(), 'backlog');
   }
 
-  // 标签态 + 徽章计数 + 两个视图的显隐。显隐只在这里一处切换，别在别处再写一遍。
   function renderTabs() {
     var n = state.tasks.filter(function (t) { return !t.date && !t.completed; }).length;
     document.getElementById('tabDay').className = 'tab' + (activeTab === 'day' ? ' active' : '');
@@ -1082,24 +1728,21 @@
     row.innerHTML = html;
   }
 
-  function taskCardHtml(t, overdue, mode, deadlineLate) {
+  function taskCardHtml(t, overdue, mode) {
     var doneCls = t.completed ? ' done' : '';
     var checkCls = t.completed ? 'check on' : 'check';
     var priCls = 'pri-' + (t.priority || 'medium');
     var meta = [];
+
     if (t.startTime || t.endTime) {
       var range = (t.startTime || '') + (t.startTime && t.endTime ? ' – ' : '') + (t.endTime || '');
       meta.push('<span class="badge time' + (overdue ? ' overdue' : '') + '">' + escapeHtml(range) + '</span>');
     }
-    if (t.deadline) {
-      meta.push('<span class="badge deadline' + (deadlineLate ? ' overdue' : '') + '">⏳ 截止 ' +
-        escapeHtml(formatDeadline(t.deadline)) + (deadlineLate ? ' · 已逾期' : '') + '</span>');
+    if (t.startTime && typeof t.remindBefore === 'number' && t.remindBefore >= 0) {
+      meta.push('<span class="badge remind">🔔 ' + escapeHtml(formatRemindLabel(t.remindBefore)) + '</span>');
     }
     if (t.duration) {
       meta.push('<span class="badge duration">⏱ ' + escapeHtml(formatDuration(t.duration)) + '</span>');
-    }
-    if (t.subtaskOf) {
-      meta.push('<span class="badge subtask-origin">🧩 子任务</span>');
     }
     meta.push('<span class="badge priority ' + (t.priority || 'medium') + '">' + PRI_LABEL[t.priority || 'medium'] + '</span>');
     if (t.category) {
@@ -1108,51 +1751,33 @@
     if (t.repeat && t.repeat !== 'none') {
       meta.push('<span class="badge repeat">' + (REPEAT_LABEL[t.repeat] || '重复') + '</span>');
     }
+    if (Array.isArray(t.subtasks) && t.subtasks.length > 0) {
+      var subDone = t.subtasks.filter(function (s) { return s.done; }).length;
+      meta.push('<span class="badge subtask">☑ ' + subDone + '/' + t.subtasks.length + '</span>');
+    }
+    if (t.note && t.note.trim()) {
+      meta.push('<span class="badge subtask">📝 备注</span>');
+    }
 
-    var tail;
+    var tail = '<button class="act-btn" data-action="edit" title="编辑详情、备注与子任务">✎</button>';
     if (mode === 'backlog') {
-      tail = '<button class="act-btn" data-action="assign" title="安排到某一天">📅</button>';
+      tail += '<button class="act-btn" data-action="assign" title="安排到某一天">📅</button>';
     } else if (t.kind === 'once') {
-      // 由子任务生成的每日任务不能单独退回待办池（它是子任务的映射）
-      tail = t.subtaskOf ? '' : '<button class="act-btn" data-action="to-backlog" title="退回待办池">📥</button>';
+      tail += '<button class="act-btn" data-action="to-backlog" title="退回待办池">📥</button>';
     } else {
-      // 重复任务没有单一日期，不能退回待办池，但可以跳过这一天。
-      // 图标必须用 U+23E9（默认彩色 emoji）—— U+23ED 的默认呈现是单色细线，
-      // 配上 .act-btn 的浅灰会几乎看不见。
-      tail = '<button class="act-btn" data-action="skip" title="跳过这一天">⏩</button>';
-    }
-    tail = '<button class="act-btn" data-action="edit-task" title="编辑任务">✏️</button>' + tail;
-
-    var subs = t.subtasks || [];
-    var expanded = !!expandedTasks[t.id];
-    var subHtml = '';
-    if (subs.length) {
-      var subDone = subs.filter(function (s) { return s.completed; }).length;
-      subHtml = '<div class="subtask-summary" data-action="toggle-subtasks" title="展开/收起子任务">' +
-        '<span class="chevron">▸</span> 🧩 子任务 ' + subDone + '/' + subs.length +
-        '</div>';
-      if (expanded) {
-        subHtml += '<ul class="subtask-list">' + subs.map(function (s) {
-          // 已安排（date 非空）的子任务用底色 + 日期徽章区分，未安排的保持素色
-          var assigned = !!s.date;
-          return '<li class="subtask' + (s.completed ? ' done' : '') + (assigned ? ' assigned' : ' unassigned') +
-              '" data-sub-id="' + escapeHtml(s.id) + '">' +
-            '<button class="sub-check' + (s.completed ? ' on' : '') + '" data-action="toggle-subtask" title="完成子任务"></button>' +
-            '<span class="sub-title">' + escapeHtml(s.title) + '</span>' +
-            (assigned ? '<span class="sub-date">📅 ' + escapeHtml(shortDate(s.date)) + ' 已安排</span>' : '') +
-          '</li>';
-        }).join('') + '</ul>';
-      }
+      tail += '<button class="act-btn" data-action="skip" title="跳过这一天">⏩</button>';
     }
 
-    return '<li class="task ' + priCls + doneCls + (subs.length ? ' has-subs' : '') + (expanded ? ' expanded' : '') +
-        '" data-id="' + t.id + '" data-kind="' + t.kind + '">' +
+    var noteHtml = (t.note && t.note.trim())
+      ? '<div class="task-note-preview">' + escapeHtml(t.note.trim()) + '</div>'
+      : '';
+
+    return '<li class="task ' + priCls + doneCls + '" data-id="' + escapeHtml(t.id) + '" data-kind="' + escapeHtml(t.kind) + '">' +
       '<button class="' + checkCls + '" data-action="toggle" title="标记完成/未完成"></button>' +
       '<div class="task-main">' +
-        '<div class="task-title" data-action="edit" title="双击编辑">' + escapeHtml(t.title) + '</div>' +
-        (t.notes ? '<div class="task-notes">' + escapeHtml(t.notes) + '</div>' : '') +
+        '<div class="task-title" data-action="edit" title="点击编辑详情">' + escapeHtml(t.title) + '</div>' +
+        noteHtml +
         (meta.length ? '<div class="task-meta">' + meta.join('') + '</div>' : '') +
-        subHtml +
       '</div>' +
       '<div class="row-actions">' + tail +
         '<button class="del-btn" data-action="delete" title="删除">✕</button>' +
@@ -1171,198 +1796,39 @@
     var nowHM = (function () {
       var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes());
     })();
-    // 待办项没有资格「逾期」——还没决定哪天做。所以只有日视图才计算 overdue。
     var allowOverdue = (mode === 'day');
     var isToday = currentDate === todayStr();
 
     ul.innerHTML = list.map(function (t) {
       var effTime = t.endTime || t.startTime;
       var overdue = allowOverdue && isToday && !t.completed && !!effTime && effTime < nowHM;
-      // 截止时间自带日期，直接和当前时刻比较；待办池里的任务同样适用。
-      var deadlineLate = !t.completed && !!t.deadline && isDeadlinePast(t.deadline);
-      return taskCardHtml(t, overdue, mode, deadlineLate);
+      return taskCardHtml(t, overdue, mode);
     }).join('');
   }
 
-  // ---------- 事件 ----------
-  // 两个 <ul> 互不嵌套，各绑一次同一个具名函数不会互相干扰。
-  // （危险的是绑到共同祖先上 —— 那样一次点击会跑两遍。）
+  // ---------- 事件绑定 ----------
   function onListClick(e) {
-    var li = e.target.closest('.task');
+    var el = e.target.closest('[data-action]');
+    if (!el) return;
+    var li = el.closest('.task');
     if (!li) return;
     var id = li.getAttribute('data-id');
     var kind = li.getAttribute('data-kind');
-    var el = e.target.closest('[data-action]');
-    if (!el) {
-      // 点任务正文（标题、子任务列表除外）= 展开/收起子任务
-      if (e.target.closest('.task-main') && !e.target.closest('.subtask-list')) toggleExpand(id, kind);
-      return;
-    }
     var action = el.getAttribute('data-action');
-    if (action === 'toggle-subtask') {
-      var subEl = el.closest('.subtask');
-      toggleSubtask(id, kind, subEl ? subEl.getAttribute('data-sub-id') : null);
-      return;
-    }
-    if (action === 'toggle-subtasks') { toggleExpand(id, kind); return; }
-
     if (action === 'toggle') toggleTask(id, kind);
+    else if (action === 'edit') openEditModal(id, kind);
     else if (action === 'delete') {
-      // 重复任务删除前先问一句：只删这一天，还是整条规则都删掉
       if (kind === 'recurring') openRepeatModal(id);
       else removeTask(id, kind);
     }
     else if (action === 'assign') openDateModal(id);
     else if (action === 'to-backlog') returnToBacklog(id);
     else if (action === 'skip') skipOccurrence(id, currentDate);
-    else if (action === 'edit-task') openEditModal(id, kind);
-  }
-
-  // ---------- 子任务：展开 / 勾选 ----------
-  function toggleExpand(id, kind) {
-    var it = findItem(id, kind);
-    if (!it || !Array.isArray(it.subtasks) || !it.subtasks.length) return;
-    expandedTasks[id] = !expandedTasks[id];
-    render();
-  }
-
-  function toggleSubtask(id, kind, subId) {
-    if (!validKind(kind) || !subId) return;
-    var it = findItem(id, kind);
-    if (!it || !Array.isArray(it.subtasks)) return;
-    var s = it.subtasks.find(function (x) { return x.id === subId; });
-    if (!s) return;
-    s.completed = !s.completed;
-    var linked = findLinkedTask(subId);
-    if (linked) linked.completed = s.completed;
-    commit();
-    render();
-  }
-
-  // ---------- 子任务 ↔ 每日任务联动 ----------
-  function findLinkedTask(subId) {
-    return state.tasks.find(function (t) { return t.subtaskOf && t.subtaskOf.subId === subId; });
-  }
-
-  function findParentOfSubtask(subId) {
-    var t = state.tasks.find(function (x) {
-      if (x.subtaskOf || !Array.isArray(x.subtasks)) return false;
-      return x.subtasks.some(function (s) { return s.id === subId; });
-    });
-    if (t) return { item: t, kind: 'once' };
-    var r = state.rules.find(function (x) {
-      return Array.isArray(x.subtasks) && x.subtasks.some(function (s) { return s.id === subId; });
-    });
-    if (r) return { item: r, kind: 'recurring' };
-    return null;
-  }
-
-  function createLinkedTask(parent, parentKind, sub) {
-    var linked = {
-      id: 't' + (nextId++),
-      title: sub.title,
-      notes: null,
-      subtasks: [],
-      startTime: null,
-      endTime: null,
-      duration: null,
-      deadline: null,
-      category: parent.category || null,
-      priority: parent.priority || 'medium',
-      date: sub.date,
-      completed: !!sub.completed,
-      createdAt: Date.now(),
-      subtaskOf: { parentId: parent.id, kind: parentKind, subId: sub.id }
-    };
-    state.tasks.push(linked);
-    return linked;
-  }
-
-  // 保存父任务时，按子任务的日期增删/更新每日任务
-  function syncSubtaskLinkedTasks(parent, parentKind, newSubs, oldSubs) {
-    var newIds = {};
-    newSubs.forEach(function (s) { newIds[s.id] = true; });
-
-    newSubs.forEach(function (s) {
-      var linked = findLinkedTask(s.id);
-      if (s.date) {
-        if (!linked) linked = createLinkedTask(parent, parentKind, s);
-        linked.title = s.title;
-        linked.date = s.date;
-        linked.completed = !!s.completed;
-        linked.subtaskOf.parentId = parent.id;
-        linked.subtaskOf.kind = parentKind;
-      } else if (linked) {
-        // 取消安排 → 删除对应的每日任务
-        state.tasks = state.tasks.filter(function (t) { return t !== linked; });
-      }
-    });
-
-    // 子任务被删除 → 对应每日任务也删除
-    (oldSubs || []).forEach(function (s) {
-      if (!newIds[s.id]) {
-        state.tasks = state.tasks.filter(function (t) {
-          return !(t.subtaskOf && t.subtaskOf.subId === s.id);
-        });
-      }
-    });
-  }
-
-  // 旧数据/云端拉取：给已安排但还没有每日任务的子任务补建
-  function ensureSubtaskLinks() {
-    state.tasks.slice().forEach(function (parent) {
-      if (parent.subtaskOf || !Array.isArray(parent.subtasks)) return;
-      parent.subtasks.forEach(function (s) {
-        if (s.date && !findLinkedTask(s.id)) createLinkedTask(parent, 'once', s);
-      });
-    });
-    state.rules.forEach(function (parent) {
-      if (!Array.isArray(parent.subtasks)) return;
-      parent.subtasks.forEach(function (s) {
-        if (s.date && !findLinkedTask(s.id)) createLinkedTask(parent, 'recurring', s);
-      });
-    });
-  }
-
-  function onListDblClick(e) {
-    var titleEl = e.target.closest('[data-action="edit"]');
-    if (!titleEl) return;
-    var li = titleEl.closest('.task');
-    if (!li) return;
-    startEdit(titleEl, li.getAttribute('data-id'), li.getAttribute('data-kind'));
   }
 
   ['taskList', 'backlogList'].forEach(function (listId) {
-    var ul = document.getElementById(listId);
-    ul.addEventListener('click', onListClick);
-    ul.addEventListener('dblclick', onListDblClick);
+    document.getElementById(listId).addEventListener('click', onListClick);
   });
-
-  function startEdit(titleEl, id, kind) {
-    var old = titleEl.textContent;
-    var input = document.createElement('input');
-    input.type = 'text';
-    input.value = old;
-    input.maxLength = 100;
-    input.style.cssText = 'width:100%;border:1px solid var(--accent);border-radius:6px;padding:4px 8px;font-size:15px;outline:none;';
-    titleEl.innerHTML = '';
-    titleEl.appendChild(input);
-    input.focus();
-    input.select();
-    var finished = false;
-    function commit() {
-      if (finished) return;
-      finished = true;
-      var v = input.value.trim();
-      if (v && v !== old) editTitle(id, kind, v);
-      render();
-    }
-    input.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter') commit();
-      if (ev.key === 'Escape') { finished = true; render(); }
-    });
-    input.addEventListener('blur', commit);
-  }
 
   document.getElementById('filterRow').addEventListener('click', function (e) {
     var chip = e.target.closest('.chip');
@@ -1389,6 +1855,62 @@
   });
   document.getElementById('bClearBtn').addEventListener('click', clearCompletedBacklog);
 
+  // 逾期顺延事件
+  document.getElementById('overdueToggleBtn').addEventListener('click', function () {
+    overdueCollapsed = !overdueCollapsed;
+    renderOverdue();
+  });
+  document.getElementById('overdueList').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-move-today]');
+    if (!btn) return;
+    moveTaskToToday(btn.getAttribute('data-move-today'));
+  });
+  document.getElementById('moveAllOverdueBtn').addEventListener('click', moveAllOverdueToToday);
+
+  // 提醒顶部按钮与横幅
+  document.getElementById('soundToggleBtn').addEventListener('click', function () {
+    reminderPrefs.sound = !reminderPrefs.sound;
+    saveReminderPrefs();
+    updateReminderTopUI();
+    if (reminderPrefs.sound) playChime();
+    showToast(reminderPrefs.sound ? '已开启网页提醒提示音' : '已关闭网页提醒提示音');
+  });
+  document.getElementById('notifPermBtn').addEventListener('click', function () {
+    if (!('Notification' in window)) {
+      showToast('当前浏览器不支持系统通知');
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      new Notification('每日任务规划', { body: '系统通知已正常启用' });
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      showToast('通知权限已被浏览器屏蔽，请在浏览器地址栏设置中开启');
+      return;
+    }
+    Notification.requestPermission().then(function (perm) {
+      updateReminderTopUI();
+      showToast(perm === 'granted' ? '已开启浏览器系统通知' : '未授予系统通知权限');
+    });
+  });
+  document.getElementById('alertJumpBtn').addEventListener('click', function () {
+    var targetDate = document.getElementById('alertBanner').getAttribute('data-date') || todayStr();
+    currentDate = targetDate;
+    activeTab = 'day';
+    filterCategory = '全部';
+    document.getElementById('alertBanner').classList.remove('show');
+    render();
+  });
+  document.getElementById('alertDismissBtn').addEventListener('click', function () {
+    document.getElementById('alertBanner').classList.remove('show');
+  });
+
+  // 主题切换按钮
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var cur = document.documentElement.getAttribute('data-theme') || 'light';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
   function changeDate(n) {
     currentDate = addDaysStr(currentDate, n);
     filterCategory = '全部';
@@ -1396,7 +1918,7 @@
   }
   function goToday() {
     currentDate = todayStr();
-    filterCategory = '全部';   // 不重置的话，切换后可能被筛选条件挡住看不到任务
+    filterCategory = '全部';
     render();
   }
   function setTab(name) {
@@ -1406,23 +1928,13 @@
   }
 
   // ---------- 数据操作 ----------
-  // kind 白名单兜底：卡片若漏了 data-kind，getAttribute 会返回 null，
-  // 于是走 else 分支把 'null_2026-09-18' 写进 completions 污染数据。
   function validKind(kind) { return kind === 'once' || kind === 'recurring'; }
 
   function toggleTask(id, kind) {
     if (!validKind(kind)) return;
     if (kind === 'once') {
       var t = state.tasks.find(function (x) { return x.id === id; });
-      if (t) {
-        t.completed = !t.completed;
-        // 由子任务生成的每日任务：完成状态同步回子任务
-        if (t.subtaskOf) {
-          var parentRef = findParentOfSubtask(t.subtaskOf.subId);
-          var sub = parentRef && parentRef.item.subtasks.find(function (s) { return s.id === t.subtaskOf.subId; });
-          if (sub) sub.completed = t.completed;
-        }
-      }
+      if (t) t.completed = !t.completed;
     } else {
       var key = id + '_' + currentDate;
       state.completions[key] = !state.completions[key];
@@ -1434,31 +1946,8 @@
   function removeTask(id, kind) {
     if (!validKind(kind)) return;
     if (kind === 'once') {
-      var t = state.tasks.find(function (x) { return x.id === id; });
-      if (t && t.subtaskOf) {
-        // 删除的是子任务生成的每日任务 → 清除子任务的安排日期
-        var parentRef = findParentOfSubtask(t.subtaskOf.subId);
-        var sub = parentRef && parentRef.item.subtasks.find(function (s) { return s.id === t.subtaskOf.subId; });
-        if (sub) sub.date = null;
-      }
-      // 删除父任务时，连同其子任务生成的每日任务一起删除
-      var subIds = {};
-      if (t && Array.isArray(t.subtasks)) {
-        t.subtasks.forEach(function (s) { subIds[s.id] = true; });
-      }
-      state.tasks = state.tasks.filter(function (x) {
-        if (x.id === id) return false;
-        return !(x.subtaskOf && subIds[x.subtaskOf.subId]);
-      });
+      state.tasks = state.tasks.filter(function (x) { return x.id !== id; });
     } else {
-      var r = state.rules.find(function (x) { return x.id === id; });
-      var rSubIds = {};
-      if (r && Array.isArray(r.subtasks)) {
-        r.subtasks.forEach(function (s) { rSubIds[s.id] = true; });
-      }
-      state.tasks = state.tasks.filter(function (x) {
-        return !(x.subtaskOf && rSubIds[x.subtaskOf.subId]);
-      });
       state.rules = state.rules.filter(function (x) { return x.id !== id; });
       for (var k in state.completions) {
         if (k.indexOf(id + '_') === 0) delete state.completions[k];
@@ -1466,18 +1955,6 @@
     }
     commit();
     render();
-  }
-
-  function editTitle(id, kind, newTitle) {
-    if (!validKind(kind)) return;
-    if (kind === 'once') {
-      var t = state.tasks.find(function (x) { return x.id === id; });
-      if (t) t.title = newTitle;
-    } else {
-      var r = state.rules.find(function (x) { return x.id === id; });
-      if (r) r.title = newTitle;
-    }
-    commit();
   }
 
   function addTask() {
@@ -1488,64 +1965,96 @@
     var startTime = document.getElementById('startTimeInput').value || null;
     var endTime = document.getElementById('endTimeInput').value || null;
     if (startTime && endTime && endTime < startTime) { var tmp = startTime; startTime = endTime; endTime = tmp; }
-    var deadline = document.getElementById('deadlineInput').value || null;
     var duration = parseInt(document.getElementById('durationSelect').value, 10) || 0;
-    // 有开始时间 + 时长但没填结束时间 → 由时长推算（输入框那边会实时同步，这里兜底）
     if (startTime && !endTime && duration > 0) endTime = addMinutes(startTime, duration);
+    var remindBefore = startTime ? (parseInt(document.getElementById('remindSelect').value, 10)) : -1;
+    if (isNaN(remindBefore)) remindBefore = startTime ? 0 : -1;
+
     var category = document.getElementById('categoryInput').value.trim() || null;
     var priority = document.getElementById('prioritySelect').value || 'medium';
     var repeat = document.getElementById('repeatSelect').value;
-    var notes = document.getElementById('notesInput').value.trim() || null;
 
     if (category && state.categories.indexOf(category) === -1) {
       state.categories.push(category);
     }
 
-    var newId, newKind;
     if (repeat === 'none') {
-      newId = 't' + (nextId++);
-      newKind = 'once';
       state.tasks.push({
-        id: newId,
-        title: title, notes: notes, startTime: startTime, endTime: endTime, deadline: deadline, duration: duration || null,
+        id: 't' + (nextId++),
+        title: title, startTime: startTime, endTime: endTime, duration: duration || null,
+        remindBefore: remindBefore,
         category: category, priority: priority,
+        note: '', subtasks: [],
         date: currentDate, completed: false, createdAt: Date.now()
       });
     } else {
-      newId = 'r' + (nextId++);
-      newKind = 'recurring';
       state.rules.push({
-        id: newId,
-        title: title, notes: notes, startTime: startTime, endTime: endTime, deadline: deadline, duration: duration || null,
+        id: 'r' + (nextId++),
+        title: title, startTime: startTime, endTime: endTime, duration: duration || null,
+        remindBefore: remindBefore,
         category: category, priority: priority,
-        repeat: repeat, startDate: currentDate, createdAt: Date.now()
+        note: '', subtasks: [],
+        repeat: repeat, startDate: currentDate, skipDates: [], createdAt: Date.now()
       });
     }
 
     titleInput.value = '';
     document.getElementById('startTimeInput').value = '';
     document.getElementById('endTimeInput').value = '';
-    document.getElementById('deadlineInput').value = '';
     document.getElementById('durationSelect').value = '0';
+    document.getElementById('remindSelect').value = '0';
     document.getElementById('categoryInput').value = '';
     document.getElementById('repeatSelect').value = 'none';
     document.getElementById('prioritySelect').value = 'medium';
-    document.getElementById('notesInput').value = '';
     titleInput.focus();
     updateCategoryDatalist();
     commit();
     render();
-    openSubtaskPrompt(newId, newKind, title);
+  }
+
+  function addBacklogTask() {
+    var titleInput = document.getElementById('bTitleInput');
+    var title = titleInput.value.trim();
+    if (!title) { titleInput.focus(); return; }
+
+    var startTime = document.getElementById('bStartTimeInput').value || null;
+    var endTime = document.getElementById('bEndTimeInput').value || null;
+    if (startTime && endTime && endTime < startTime) { var tmp = startTime; startTime = endTime; endTime = tmp; }
+    var duration = parseInt(document.getElementById('bDurationSelect').value, 10) || 0;
+    if (startTime && !endTime && duration > 0) endTime = addMinutes(startTime, duration);
+    var remindBefore = startTime ? (parseInt(document.getElementById('bRemindSelect').value, 10)) : -1;
+    if (isNaN(remindBefore)) remindBefore = startTime ? 0 : -1;
+
+    var category = document.getElementById('bCategoryInput').value.trim() || null;
+    var priority = document.getElementById('bPrioritySelect').value || 'medium';
+
+    if (category && state.categories.indexOf(category) === -1) {
+      state.categories.push(category);
+    }
+
+    state.tasks.push({
+      id: 't' + (nextId++),
+      title: title, startTime: startTime, endTime: endTime, duration: duration || null,
+      remindBefore: remindBefore,
+      category: category, priority: priority,
+      note: '', subtasks: [],
+      date: null, completed: false, createdAt: Date.now()
+    });
+
+    titleInput.value = '';
+    document.getElementById('bStartTimeInput').value = '';
+    document.getElementById('bEndTimeInput').value = '';
+    document.getElementById('bDurationSelect').value = '0';
+    document.getElementById('bRemindSelect').value = '0';
+    document.getElementById('bCategoryInput').value = '';
+    document.getElementById('bPrioritySelect').value = 'medium';
+    titleInput.focus();
+    updateCategoryDatalist();
+    commit();
+    render();
   }
 
   function clearCompletedDay() {
-    // 清理已完成任务时，由子任务生成的每日任务要同步取消子任务的安排日期
-    state.tasks.forEach(function (t) {
-      if (t.date !== currentDate || !t.completed || !t.subtaskOf) return;
-      var parentRef = findParentOfSubtask(t.subtaskOf.subId);
-      var sub = parentRef && parentRef.item.subtasks.find(function (s) { return s.id === t.subtaskOf.subId; });
-      if (sub) sub.date = null;
-    });
     state.tasks = state.tasks.filter(function (t) { return !(t.date === currentDate && t.completed); });
     state.rules.forEach(function (r) {
       var key = r.id + '_' + currentDate;
@@ -1555,103 +2064,39 @@
     render();
   }
 
-  // 待办池版：只清已完成的待办项。别动 state.rules / state.completions —— 那些是日视图专属的。
   function clearCompletedBacklog() {
     state.tasks = state.tasks.filter(function (t) { return t.date || !t.completed; });
     commit();
     render();
   }
 
-  // ---------- 待办池 ----------
-  function addBacklogTask() {
-    var titleInput = document.getElementById('bTitleInput');
-    var title = titleInput.value.trim();
-    if (!title) { titleInput.focus(); return; }
-
-    var startTime = document.getElementById('bStartTimeInput').value || null;
-    var endTime = document.getElementById('bEndTimeInput').value || null;
-    if (startTime && endTime && endTime < startTime) { var tmp = startTime; startTime = endTime; endTime = tmp; }
-    var deadline = document.getElementById('bDeadlineInput').value || null;
-    var duration = parseInt(document.getElementById('bDurationSelect').value, 10) || 0;
-    if (startTime && !endTime && duration > 0) endTime = addMinutes(startTime, duration);
-    var category = document.getElementById('bCategoryInput').value.trim() || null;
-    var priority = document.getElementById('bPrioritySelect').value || 'medium';
-    var notes = document.getElementById('bNotesInput').value.trim() || null;
-
-    if (category && state.categories.indexOf(category) === -1) {
-      state.categories.push(category);
-    }
-
-    var newId = 't' + (nextId++);
-    state.tasks.push({
-      id: newId,
-      title: title, notes: notes, startTime: startTime, endTime: endTime, deadline: deadline, duration: duration || null,
-      category: category, priority: priority,
-      date: null, completed: false, createdAt: Date.now()
-    });
-
-    titleInput.value = '';
-    document.getElementById('bStartTimeInput').value = '';
-    document.getElementById('bEndTimeInput').value = '';
-    document.getElementById('bDeadlineInput').value = '';
-    document.getElementById('bDurationSelect').value = '0';
-    document.getElementById('bCategoryInput').value = '';
-    document.getElementById('bPrioritySelect').value = 'medium';
-    document.getElementById('bNotesInput').value = '';
-    titleInput.focus();
-    updateCategoryDatalist();
+  function moveTaskToToday(id) {
+    var today = todayStr();
+    var t = state.tasks.find(function (x) { return x.id === id; });
+    if (!t || t.completed) return;
+    t.date = today;
     commit();
     render();
-    openSubtaskPrompt(newId, 'once', title);
+    showToast('✓ 已顺延到今天');
   }
 
-  // 日期字符串校验。不校验的话 parseDate 产出 NaN、toDateStr 得到 'NaN-NaN-NaN'，
-  // 而那是个**真值** —— 任务会变成既不在待办池、也不在任何一天、还删不掉的幽灵。
-  function isValidDateStr(v) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
-    return toDateStr(parseDate(v)) === v;   // 顺便挡住 2026-02-31 这类会被 Date 悄悄滚动的输入
-  }
-
-  function shortDate(str) {
-    var d = parseDate(str);
-    return (d.getMonth() + 1) + '月' + d.getDate() + '日';
-  }
-
-  var toastTimer = null;
-  function showToast(msg) {
-    var el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2500);
-  }
-
-  function setDateModalStatus(msg, cls) {
-    var el = document.getElementById('dateModalStatus');
-    el.textContent = msg || '';
-    el.className = 'status' + (cls ? ' ' + cls : '');
-  }
-
-  function openDateModal(id) {
-    var t = state.tasks.find(function (x) { return x.id === id; });
-    if (!t || t.date) return;          // 不存在，或已经被安排过了
-    pendingAssignId = id;
-    document.getElementById('dateModalTask').textContent = t.title;
-    // 默认填 currentDate 而非今天：用户多半是看着某一天决定「安排到那天」
-    document.getElementById('dateModalInput').value = currentDate || todayStr();
-    setDateModalStatus('');
-    document.getElementById('dateModal').classList.add('show');
-    document.getElementById('dateModalInput').focus();
-  }
-
-  function closeDateModal() {
-    pendingAssignId = null;
-    document.getElementById('dateModal').classList.remove('show');
+  function moveAllOverdueToToday() {
+    var today = todayStr();
+    var moved = 0;
+    state.tasks.forEach(function (t) {
+      if (t.date && t.date < today && !t.completed) {
+        t.date = today;
+        moved++;
+      }
+    });
+    if (moved > 0) {
+      commit();
+      render();
+      showToast('✓ 已将 ' + moved + ' 项往期任务顺延到今天');
+    }
   }
 
   function assignToDate(id, dateStr) {
-    // 模态框开着的这段时间里，可能切过 tab、被 3 秒一次的 pullState 整体覆盖、
-    // 或被另一台设备删了 —— 所以入口重新 find 一次并防御。
     var t = state.tasks.find(function (x) { return x.id === id; });
     if (!t || t.date) { closeDateModal(); return; }
     if (!isValidDateStr(dateStr)) {
@@ -1668,30 +2113,214 @@
   function returnToBacklog(id) {
     var t = state.tasks.find(function (x) { return x.id === id; });
     if (!t || !t.date) return;
-    // completed 和 createdAt 都保留：退回的语义是「改期」，与是否做完正交；
-    // createdAt 还是排序的 tiebreak，清了会掉到同优先级组末尾。
     t.date = null;
     commit();
     render();
     showToast('✓ 已退回待办池');
   }
 
-  // ---------- 重复任务：只删这一次 / 删全部 ----------
-  // 「只删这一次」= 给规则记一个跳过日期，规则本身继续存在。
-  // 跳过记录挂在规则自己身上（而不是另开一张全局表），这样整条规则被删掉时它会自动跟着消失。
   function skipOccurrence(ruleId, dateStr) {
     var r = state.rules.find(function (x) { return x.id === ruleId; });
     if (!r || !dateStr) return;
     if (!Array.isArray(r.skipDates)) r.skipDates = [];
     if (r.skipDates.indexOf(dateStr) === -1) r.skipDates.push(dateStr);
-    delete state.completions[ruleId + '_' + dateStr];   // 顺带清掉这一天的完成记录
+    delete state.completions[ruleId + '_' + dateStr];
     commit();
     render();
     showToast('✓ 已跳过 ' + shortDate(dateStr));
   }
 
-  var pendingRepeatId = null;
+  // ---------- 完整编辑弹窗 ----------
+  function renderEditSubtasks() {
+    var ul = document.getElementById('subtaskList');
+    if (!editingTarget || !Array.isArray(editingTarget.subtasks)) {
+      ul.innerHTML = '';
+      return;
+    }
+    if (!editingTarget.subtasks.length) {
+      ul.innerHTML = '<li style="color:var(--muted);font-size:12px;padding:4px 2px;">暂无子步骤</li>';
+      return;
+    }
+    ul.innerHTML = editingTarget.subtasks.map(function (s) {
+      return '<li class="subtask-item" data-sub-id="' + escapeHtml(s.id) + '">' +
+        '<label>' +
+          '<input type="checkbox" class="subtask-chk"' + (s.done ? ' checked' : '') + '>' +
+          '<span class="' + (s.done ? 'done-text' : '') + '">' + escapeHtml(s.title) + '</span>' +
+        '</label>' +
+        '<button type="button" class="subtask-del" title="删除子步骤">✕</button>' +
+      '</li>';
+    }).join('');
+  }
 
+  function openEditModal(id, kind) {
+    if (!validKind(kind)) return;
+    var item = (kind === 'once')
+      ? state.tasks.find(function (x) { return x.id === id; })
+      : state.rules.find(function (x) { return x.id === id; });
+    if (!item) return;
+    normalizeTask(item);
+
+    editingTarget = {
+      id: id,
+      kind: kind,
+      subtasks: normalizeSubtasks(item.subtasks).map(function (s) {
+        return { id: s.id, title: s.title, done: !!s.done };
+      })
+    };
+
+    document.getElementById('editModalTitle').textContent =
+      kind === 'recurring' ? '✏️ 编辑重复任务规则' : '✏️ 编辑任务详情';
+    document.getElementById('editModalSub').textContent =
+      kind === 'recurring'
+        ? ('重复频率：' + (REPEAT_LABEL[item.repeat] || '重复') + ' · 备注与子任务将应用于该重复任务')
+        : '修改计划安排、提醒时间、备注及子步骤';
+
+    document.getElementById('editTitleInput').value = item.title || '';
+    var dateRow = document.getElementById('editDateRow');
+    if (kind === 'once') {
+      dateRow.style.display = '';
+      document.getElementById('editDateInput').value = item.date || '';
+    } else {
+      dateRow.style.display = 'none';
+      document.getElementById('editDateInput').value = '';
+    }
+
+    document.getElementById('editCategoryInput').value = item.category || '';
+    document.getElementById('editStartInput').value = item.startTime || '';
+    document.getElementById('editEndInput').value = item.endTime || '';
+    document.getElementById('editDurationSelect').value = String(item.duration || 0);
+    document.getElementById('editPrioritySelect').value = item.priority || 'medium';
+    var remVal = (typeof item.remindBefore === 'number') ? item.remindBefore : (item.startTime ? 0 : -1);
+    document.getElementById('editRemindSelect').value = String(remVal);
+    document.getElementById('editNoteInput').value = item.note || '';
+    document.getElementById('subtaskNewInput').value = '';
+    document.getElementById('editModalStatus').textContent = '';
+    document.getElementById('editModalStatus').className = 'status';
+
+    renderEditSubtasks();
+    document.getElementById('editModal').classList.add('show');
+    document.getElementById('editTitleInput').focus();
+  }
+
+  function closeEditModal() {
+    editingTarget = null;
+    document.getElementById('editModal').classList.remove('show');
+  }
+
+  function saveEditModal() {
+    if (!editingTarget) return;
+    var title = document.getElementById('editTitleInput').value.trim();
+    var statusEl = document.getElementById('editModalStatus');
+    if (!title) {
+      statusEl.textContent = '任务标题不能为空';
+      statusEl.className = 'status err';
+      document.getElementById('editTitleInput').focus();
+      return;
+    }
+
+    var item = (editingTarget.kind === 'once')
+      ? state.tasks.find(function (x) { return x.id === editingTarget.id; })
+      : state.rules.find(function (x) { return x.id === editingTarget.id; });
+    if (!item) { closeEditModal(); return; }
+
+    if (editingTarget.kind === 'once') {
+      var rawDate = document.getElementById('editDateInput').value.trim();
+      if (rawDate && !isValidDateStr(rawDate)) {
+        statusEl.textContent = '日期格式无效，请重新选择或留空放入待办池';
+        statusEl.className = 'status err';
+        return;
+      }
+      item.date = rawDate || null;
+    }
+
+    var startTime = document.getElementById('editStartInput').value || null;
+    var endTime = document.getElementById('editEndInput').value || null;
+    if (startTime && endTime && endTime < startTime) {
+      var tmp = startTime; startTime = endTime; endTime = tmp;
+    }
+    var duration = parseInt(document.getElementById('editDurationSelect').value, 10) || 0;
+    if (startTime && !endTime && duration > 0) endTime = addMinutes(startTime, duration);
+
+    var remindBefore = startTime ? parseInt(document.getElementById('editRemindSelect').value, 10) : -1;
+    if (isNaN(remindBefore)) remindBefore = startTime ? 0 : -1;
+
+    var category = document.getElementById('editCategoryInput').value.trim() || null;
+    if (category && state.categories.indexOf(category) === -1) {
+      state.categories.push(category);
+    }
+
+    item.title = title;
+    item.startTime = startTime;
+    item.endTime = endTime;
+    item.duration = duration || null;
+    item.remindBefore = remindBefore;
+    item.priority = document.getElementById('editPrioritySelect').value || 'medium';
+    item.category = category;
+    item.note = document.getElementById('editNoteInput').value || '';
+    item.subtasks = normalizeSubtasks(editingTarget.subtasks);
+
+    updateCategoryDatalist();
+    commit();
+    render();
+    closeEditModal();
+    showToast('✓ 已保存任务详情');
+  }
+
+  function bindEditModal() {
+    var modal = document.getElementById('editModal');
+    document.getElementById('editSaveBtn').addEventListener('click', saveEditModal);
+    document.getElementById('editCancelBtn').addEventListener('click', closeEditModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeEditModal(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('show')) closeEditModal();
+    });
+
+    function addSubtaskFromInput() {
+      if (!editingTarget) return;
+      var inp = document.getElementById('subtaskNewInput');
+      var txt = inp.value.trim();
+      if (!txt) return;
+      editingTarget.subtasks.push({
+        id: 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        title: txt,
+        done: false
+      });
+      inp.value = '';
+      inp.focus();
+      renderEditSubtasks();
+    }
+
+    document.getElementById('subtaskAddBtn').addEventListener('click', addSubtaskFromInput);
+    document.getElementById('subtaskNewInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addSubtaskFromInput();
+      }
+    });
+
+    document.getElementById('subtaskList').addEventListener('change', function (e) {
+      if (!editingTarget || !e.target.classList.contains('subtask-chk')) return;
+      var li = e.target.closest('.subtask-item');
+      if (!li) return;
+      var subId = li.getAttribute('data-sub-id');
+      var found = editingTarget.subtasks.find(function (s) { return s.id === subId; });
+      if (found) {
+        found.done = e.target.checked;
+        renderEditSubtasks();
+      }
+    });
+
+    document.getElementById('subtaskList').addEventListener('click', function (e) {
+      if (!editingTarget || !e.target.classList.contains('subtask-del')) return;
+      var li = e.target.closest('.subtask-item');
+      if (!li) return;
+      var subId = li.getAttribute('data-sub-id');
+      editingTarget.subtasks = editingTarget.subtasks.filter(function (s) { return s.id !== subId; });
+      renderEditSubtasks();
+    });
+  }
+
+  // ---------- 重复任务删除弹窗 ----------
   function openRepeatModal(id) {
     var r = state.rules.find(function (x) { return x.id === id; });
     if (!r) return;
@@ -1703,12 +2332,10 @@
       '「删除整个」：每天都消失，并清空它的历史完成记录。';
     document.getElementById('repeatModal').classList.add('show');
   }
-
   function closeRepeatModal() {
     pendingRepeatId = null;
     document.getElementById('repeatModal').classList.remove('show');
   }
-
   function bindRepeatModal() {
     var modal = document.getElementById('repeatModal');
     document.getElementById('repeatSkipOnce').addEventListener('click', function () {
@@ -1726,18 +2353,26 @@
     });
   }
 
-  // 时长是输入时的帮手：选了「开始时间 + 时长」就实时把结束时间填出来，
-  // 让用户看得见算出来的结果（落库那次还会在 addTask 里再兜底算一遍）。
-  function bindDurationHelper(startId, endId, durId) {
-    function sync() {
-      var s = document.getElementById(startId).value;
-      var d = parseInt(document.getElementById(durId).value, 10) || 0;
-      if (s && d > 0) document.getElementById(endId).value = addMinutes(s, d);
-    }
-    document.getElementById(startId).addEventListener('change', sync);
-    document.getElementById(durId).addEventListener('change', sync);
+  // ---------- 安排日期弹窗 ----------
+  function setDateModalStatus(msg, cls) {
+    var el = document.getElementById('dateModalStatus');
+    el.textContent = msg || '';
+    el.className = 'status' + (cls ? ' ' + cls : '');
   }
-
+  function openDateModal(id) {
+    var t = state.tasks.find(function (x) { return x.id === id; });
+    if (!t || t.date) return;
+    pendingAssignId = id;
+    document.getElementById('dateModalTask').textContent = t.title;
+    document.getElementById('dateModalInput').value = currentDate || todayStr();
+    setDateModalStatus('');
+    document.getElementById('dateModal').classList.add('show');
+    document.getElementById('dateModalInput').focus();
+  }
+  function closeDateModal() {
+    pendingAssignId = null;
+    document.getElementById('dateModal').classList.remove('show');
+  }
   function bindDateModal() {
     var modal = document.getElementById('dateModal');
     var input = document.getElementById('dateModalInput');
@@ -1757,333 +2392,27 @@
       }
     });
 
-    // 快捷按钮直接提交并关窗；主按钮「加入」留给手动选日期的人
     modal.querySelectorAll('[data-quick]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var kind = btn.getAttribute('data-quick');
-        // 必须用 todayStr()，不能用 toISOString() —— 后者是 UTC，北京时间凌晨会整体差一天
         var today = todayStr();
         var v;
         if (kind === 'today') v = today;
         else if (kind === 'tomorrow') v = addDaysStr(today, 1);
-        else v = addDaysStr(today, (6 - dayOfWeek(today) + 7) % 7);   // 最近的周六；今天就是周六则为今天
+        else v = addDaysStr(today, (6 - dayOfWeek(today) + 7) % 7);
         if (pendingAssignId) assignToDate(pendingAssignId, v);
       });
     });
   }
 
-  // ---------- 编辑任务 ----------
-  var pendingEditId = null;
-  var pendingEditKind = null;
-  var editSubtasks = [];
-
-  function findItem(id, kind) {
-    if (kind === 'once') return state.tasks.find(function (x) { return x.id === id; });
-    if (kind === 'recurring') return state.rules.find(function (x) { return x.id === id; });
-    return null;
-  }
-
-  function setEditStatus(msg, cls) {
-    var el = document.getElementById('editModalStatus');
-    el.textContent = msg || '';
-    el.className = 'status' + (cls ? ' ' + cls : '');
-  }
-
-  function openEditModal(id, kind) {
-    if (!validKind(kind)) return;
-    var it = findItem(id, kind);
-    if (!it) return;
-    pendingEditId = id;
-    pendingEditKind = kind;
-
-    document.getElementById('editModalSub').textContent =
-      kind === 'recurring' ? '重复任务：修改会应用到每一次出现。' : '';
-    document.getElementById('editTitle').value = it.title || '';
-    document.getElementById('editNotes').value = it.notes || '';
-    document.getElementById('editStartTime').value = it.startTime || '';
-    document.getElementById('editEndTime').value = it.endTime || '';
-    document.getElementById('editDuration').value = it.duration ? String(it.duration) : '0';
-    document.getElementById('editPriority').value = it.priority || 'medium';
-    document.getElementById('editCategory').value = it.category || '';
-    var repeatSel = document.getElementById('editRepeat');
-    repeatSel.value = kind === 'recurring' ? (it.repeat || 'none') : 'none';
-    // 子任务生成的每日任务不能改成重复规则（否则会脱离子任务）
-    repeatSel.disabled = !!it.subtaskOf;
-
-    var baseDate = it.date || it.startDate || '';
-    document.getElementById('editDate').value = baseDate;
-    var dl = kind === 'recurring'
-      ? deadlineForOccurrence(it.deadline, currentDate)
-      : resolveDeadline(it.deadline, baseDate || currentDate);
-    document.getElementById('editDeadline').value = dl || '';
-
-    document.getElementById('editDateNote').textContent = kind === 'recurring'
-      ? '这是首次出现的日期；留空则保持不变。'
-      : '留空 = 放回待办池。';
-    if (it.subtaskOf) {
-      document.getElementById('editDateNote').textContent = '清空日期 = 取消子任务的安排，并删除这条每日任务。';
+  function bindDurationHelper(startId, endId, durId) {
+    function sync() {
+      var s = document.getElementById(startId).value;
+      var d = parseInt(document.getElementById(durId).value, 10) || 0;
+      if (s && d > 0) document.getElementById(endId).value = addMinutes(s, d);
     }
-    document.getElementById('editRepeatNote').textContent = kind === 'recurring'
-      ? '改成「不重复」会把整条重复任务变成单次任务（历史完成记录会清空）。'
-      : '改成重复任务会从上面的日期开始按规则重复。';
-    if (it.subtaskOf) {
-      document.getElementById('editRepeatNote').textContent =
-        '这是由子任务生成的每日任务；标题和日期会与子任务同步，清空日期会取消安排。';
-    }
-
-    editSubtasks = (Array.isArray(it.subtasks) ? it.subtasks : []).map(function (s) {
-      return { id: s.id || ('s' + (nextId++)), title: s.title || '', completed: !!s.completed, date: s.date || null };
-    });
-    renderEditSubtasks();
-
-    setEditStatus('');
-    document.getElementById('editModal').classList.add('show');
-    document.getElementById('editTitle').focus();
-  }
-
-  function renderEditSubtasks() {
-    var box = document.getElementById('subtaskEditList');
-    box.innerHTML = editSubtasks.map(function (s, i) {
-      return '<div class="subtask-edit-row" data-i="' + i + '">' +
-        '<input type="text" class="st-title" value="' + escapeHtml(s.title) + '" maxlength="100" placeholder="子任务内容">' +
-        '<input type="date" class="st-date" value="' + escapeHtml(s.date || '') + '" title="安排日期（可留空）">' +
-        '<button type="button" class="st-del" data-i="' + i + '" title="删除子任务">✕</button>' +
-      '</div>';
-    }).join('');
-  }
-
-  function addEditSubtask() {
-    var input = document.getElementById('subtaskNewInput');
-    var v = input.value.trim();
-    if (!v) { input.focus(); return; }
-    editSubtasks.push({ id: 's' + (nextId++), title: v, completed: false, date: null });
-    input.value = '';
-    renderEditSubtasks();
-    input.focus();
-  }
-
-  function closeEditModal() {
-    pendingEditId = null;
-    pendingEditKind = null;
-    editSubtasks = [];
-    document.getElementById('editModal').classList.remove('show');
-  }
-
-  // 从表单读出所有字段；结束时间缺失时按开始时间 + 时长推算
-  function readEditForm() {
-    var startTime = document.getElementById('editStartTime').value || null;
-    var endTime = document.getElementById('editEndTime').value || null;
-    if (startTime && endTime && endTime < startTime) { var tmp = startTime; startTime = endTime; endTime = tmp; }
-    var duration = parseInt(document.getElementById('editDuration').value, 10) || 0;
-    if (startTime && !endTime && duration > 0) endTime = addMinutes(startTime, duration);
-    return {
-      title: document.getElementById('editTitle').value.trim(),
-      notes: document.getElementById('editNotes').value.trim() || null,
-      startTime: startTime,
-      endTime: endTime,
-      duration: duration,
-      deadline: document.getElementById('editDeadline').value || null,
-      priority: document.getElementById('editPriority').value || 'medium',
-      category: document.getElementById('editCategory').value.trim() || null,
-      repeat: document.getElementById('editRepeat').value,
-      date: document.getElementById('editDate').value || null
-    };
-  }
-
-  function saveEdit() {
-    if (!pendingEditId) return;
-    // 模态框开着时可能被 3 秒一次的 pullState 整体覆盖，保存前重新 find 一次
-    var kind = pendingEditKind;
-    var it = findItem(pendingEditId, kind);
-    if (!it) { closeEditModal(); return; }
-
-    var f = readEditForm();
-    if (!f.title) { setEditStatus('任务名不能为空', 'err'); return; }
-    if (f.date && !isValidDateStr(f.date)) { setEditStatus('日期格式不对', 'err'); return; }
-
-    if (kind === 'recurring' && !f.date) f.date = it.startDate || currentDate;
-    if (f.repeat !== 'none' && !f.date) f.date = currentDate;
-
-    // 记录保存前的子任务，用于对比增删
-    var oldSubs = (Array.isArray(it.subtasks) ? it.subtasks : []).map(function (s) {
-      return { id: s.id, title: s.title, date: s.date || null, completed: !!s.completed };
-    });
-
-    // 编辑的是「子任务生成的每日任务」→ 把标题/日期同步回子任务
-    if (it.subtaskOf) {
-      var parentRef = findParentOfSubtask(it.subtaskOf.subId);
-      var linkedSub = parentRef ? parentRef.item.subtasks.find(function (s) { return s.id === it.subtaskOf.subId; }) : null;
-      if (!linkedSub) {
-        it.subtaskOf = null;   // 父任务已不存在，退化成普通任务
-      } else {
-        linkedSub.title = f.title;
-        linkedSub.date = f.date;
-        if (!f.date) {
-          // 清空日期 = 取消该子任务的安排，同时删除这条每日任务
-          state.tasks = state.tasks.filter(function (x) { return x.id !== it.id; });
-          commit();
-          render();
-          closeEditModal();
-          showToast('✓ 已取消该子任务的安排');
-          return;
-        }
-      }
-    }
-
-    // 去掉空行，并清理首尾空格
-    var cleanSubs = editSubtasks
-      .filter(function (s) { return s.title && s.title.trim(); })
-      .map(function (s) {
-        return { id: s.id || ('s' + (nextId++)), title: s.title.trim(), completed: !!s.completed, date: s.date || null };
-      });
-
-    if (f.category && state.categories.indexOf(f.category) === -1) {
-      state.categories.push(f.category);
-    }
-
-    if (kind === 'once') {
-      if (f.repeat === 'none') {
-        // 普通更新；日期留空 = 退回待办池
-        it.title = f.title;
-        it.notes = f.notes;
-        it.startTime = f.startTime;
-        it.endTime = f.endTime;
-        it.duration = f.duration || null;
-        it.deadline = f.deadline;
-        it.priority = f.priority;
-        it.category = f.category;
-        it.date = f.date;
-        it.subtasks = cleanSubs;
-        syncSubtaskLinkedTasks(it, 'once', cleanSubs, oldSubs);
-      } else {
-        // 单次 → 重复：删除任务，新建规则
-        var newRuleId = 'r' + (nextId++);
-        var startDate = f.date || it.date || currentDate;
-        state.tasks = state.tasks.filter(function (x) { return x.id !== it.id; });
-        var newRule = {
-          id: newRuleId,
-          title: f.title, notes: f.notes, subtasks: cleanSubs, startTime: f.startTime, endTime: f.endTime,
-          deadline: f.deadline, duration: f.duration || null,
-          category: f.category, priority: f.priority,
-          repeat: f.repeat, startDate: startDate, createdAt: it.createdAt || Date.now()
-        };
-        state.rules.push(newRule);
-        if (it.completed) state.completions[newRuleId + '_' + startDate] = true;
-        syncSubtaskLinkedTasks(newRule, 'recurring', cleanSubs, oldSubs);
-      }
-    } else {
-      if (f.repeat === 'none') {
-        // 重复 → 单次：落在所选日期，清掉历史完成记录
-        var taskDate = f.date || it.startDate || currentDate;
-        state.rules = state.rules.filter(function (x) { return x.id !== it.id; });
-        for (var k in state.completions) {
-          if (k.indexOf(it.id + '_') === 0) delete state.completions[k];
-        }
-        var newTask = {
-          id: 't' + (nextId++),
-          title: f.title, notes: f.notes, subtasks: cleanSubs, startTime: f.startTime, endTime: f.endTime,
-          deadline: f.deadline, duration: f.duration || null,
-          category: f.category, priority: f.priority,
-          date: taskDate, completed: false, createdAt: it.createdAt || Date.now()
-        };
-        state.tasks.push(newTask);
-        syncSubtaskLinkedTasks(newTask, 'once', cleanSubs, oldSubs);
-      } else {
-        it.title = f.title;
-        it.notes = f.notes;
-        it.startTime = f.startTime;
-        it.endTime = f.endTime;
-        it.duration = f.duration || null;
-        it.deadline = f.deadline;
-        it.priority = f.priority;
-        it.category = f.category;
-        it.repeat = f.repeat;
-        it.startDate = f.date;
-        it.subtasks = cleanSubs;
-        syncSubtaskLinkedTasks(it, 'recurring', cleanSubs, oldSubs);
-      }
-    }
-
-    updateCategoryDatalist();
-    commit();
-    render();
-    closeEditModal();
-    showToast('✓ 已保存');
-  }
-
-  function bindEditModal() {
-    var modal = document.getElementById('editModal');
-    document.getElementById('editModalOk').addEventListener('click', saveEdit);
-    document.getElementById('editModalCancel').addEventListener('click', closeEditModal);
-    modal.addEventListener('click', function (e) { if (e.target === modal) closeEditModal(); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && modal.classList.contains('show')) closeEditModal();
-    });
-    document.getElementById('editTitle').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); saveEdit(); }
-    });
-
-    // 子任务列表：改标题 / 改安排日期 / 删除
-    var stList = document.getElementById('subtaskEditList');
-    stList.addEventListener('input', function (e) {
-      var row = e.target.closest('[data-i]');
-      if (!row) return;
-      var i = +row.getAttribute('data-i');
-      if (!editSubtasks[i]) return;
-      if (e.target.classList.contains('st-title')) editSubtasks[i].title = e.target.value;
-      else if (e.target.classList.contains('st-date')) editSubtasks[i].date = e.target.value || null;
-    });
-    stList.addEventListener('click', function (e) {
-      var del = e.target.closest('.st-del');
-      if (!del) return;
-      var i = +del.getAttribute('data-i');
-      if (editSubtasks[i]) {
-        editSubtasks.splice(i, 1);
-        renderEditSubtasks();
-      }
-    });
-    document.getElementById('subtaskAddBtn').addEventListener('click', addEditSubtask);
-    document.getElementById('subtaskNewInput').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); addEditSubtask(); }
-    });
-  }
-
-  // ---------- 添加任务后的子任务确认 ----------
-  var pendingSubtaskPromptId = null;
-  var pendingSubtaskPromptKind = null;
-
-  function openSubtaskPrompt(id, kind, title) {
-    pendingSubtaskPromptId = id;
-    pendingSubtaskPromptKind = kind;
-    document.getElementById('subtaskPromptTask').textContent = '「' + title + '」';
-    document.getElementById('subtaskPrompt').classList.add('show');
-    document.getElementById('subtaskPromptYes').focus();
-  }
-
-  function closeSubtaskPrompt() {
-    pendingSubtaskPromptId = null;
-    pendingSubtaskPromptKind = null;
-    document.getElementById('subtaskPrompt').classList.remove('show');
-    // 焦点还给当前视图的添加输入框
-    var addInput = document.getElementById(activeTab === 'backlog' ? 'bTitleInput' : 'titleInput');
-    if (addInput) addInput.focus();
-  }
-
-  function bindSubtaskPrompt() {
-    var modal = document.getElementById('subtaskPrompt');
-    document.getElementById('subtaskPromptYes').addEventListener('click', function () {
-      var id = pendingSubtaskPromptId;
-      var kind = pendingSubtaskPromptKind;
-      closeSubtaskPrompt();
-      if (!id) return;
-      openEditModal(id, kind);
-      document.getElementById('subtaskNewInput').focus();
-    });
-    document.getElementById('subtaskPromptNo').addEventListener('click', closeSubtaskPrompt);
-    modal.addEventListener('click', function (e) { if (e.target === modal) closeSubtaskPrompt(); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && modal.classList.contains('show')) closeSubtaskPrompt();
-    });
+    document.getElementById(startId).addEventListener('change', sync);
+    document.getElementById(durId).addEventListener('change', sync);
   }
 
   function updateCategoryDatalist() {
@@ -2095,7 +2424,7 @@
   function save() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) { /* 存储满或不可用则忽略 */ }
+    } catch (e) {}
   }
   function commit() {
     state.rev = (state.rev || 0) + 1;
@@ -2116,32 +2445,7 @@
         migrate(state.tasks);
         migrate(state.rules);
       }
-    } catch (e) { /* 数据损坏则用默认空状态 */ }
-  }
-  // 补齐可能缺失的字段。priority / createdAt 一旦缺失，排序相减会得到 NaN
-  // （V8 下基本等于不排序），而 pullState 拉回来的数据以前完全没走过这一步。
-  function normalizeTask(it) {
-    if (it.time && !it.startTime) { it.startTime = it.time; }
-    delete it.time;
-    if (!it.priority) it.priority = 'medium';
-    if (typeof it.createdAt !== 'number') it.createdAt = 0;
-    // 上一版的截止时间只有时刻，补上任务/规则所在的日期
-    if (it.deadline && it.deadline.indexOf('T') === -1) {
-      var base = it.date || it.startDate;
-      if (base) it.deadline = base + 'T' + it.deadline;
-    }
-    // 子任务兜底：旧数据没有该字段；日期非法则当作未安排
-    if (!Array.isArray(it.subtasks)) it.subtasks = [];
-    it.subtasks = it.subtasks.filter(function (s) { return s && s.title; });
-    it.subtasks.forEach(function (s) {
-      if (!s.id) s.id = 's' + (nextId++);
-      s.completed = !!s.completed;
-      if (s.date && !isValidDateStr(s.date)) s.date = null;
-    });
-    return it;
-  }
-  function migrate(items) {
-    items.forEach(normalizeTask);
+    } catch (e) {}
   }
 
   // ---------- 云同步 ----------
@@ -2159,7 +2463,6 @@
     return { url: '', anonKey: '', syncKey: '' };
   }
   function saveSyncConfig() { try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {} }
-
   function syncEnabled() { return !!(syncCfg.url && syncCfg.anonKey); }
   function syncRowId() { return syncCfg.syncKey ? syncCfg.syncKey : 'default'; }
 
@@ -2226,7 +2529,6 @@
           state.rev = d.rev;
           migrate(state.tasks);
           migrate(state.rules);
-          ensureSubtaskLinks();
           save();
           updateCategoryDatalist();
           render();
@@ -2313,20 +2615,28 @@
   }
 
   // ---------- 启动 ----------
+  applyTheme(getSavedTheme());
   load();
-  ensureSubtaskLinks();
-  save();
   updateCategoryDatalist();
+  updateReminderTopUI();
   bindDateModal();
   bindRepeatModal();
   bindEditModal();
-  bindSubtaskPrompt();
-  bindDurationHelper('editStartTime', 'editEndTime', 'editDuration');
   bindDurationHelper('startTimeInput', 'endTimeInput', 'durationSelect');
   bindDurationHelper('bStartTimeInput', 'bEndTimeInput', 'bDurationSelect');
+  bindDurationHelper('editStartInput', 'editEndInput', 'editDurationSelect');
   render();
   bindSyncUI();
   startSync();
+  checkDueReminders();
+  setInterval(checkDueReminders, 15000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') {
+      checkDueReminders();
+      updateReminderTopUI();
+      if (syncEnabled()) pullState();
+    }
+  });
 })();
 </script>
 </body>

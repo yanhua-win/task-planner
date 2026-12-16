@@ -1069,6 +1069,18 @@
             <option value="monthly">每月</option>
           </select>
         </span>
+        <span class="opt-field"><label>🔢 次数</label>
+          <select id="repeatCountSelect">
+            <option value="0" selected>不限次</option>
+            <option value="2">2次</option>
+            <option value="3">3次</option>
+            <option value="5">5次</option>
+            <option value="7">7次</option>
+            <option value="10">10次</option>
+            <option value="14">14次</option>
+            <option value="30">30次</option>
+          </select>
+        </span>
       </div>
     </div>
 
@@ -1085,7 +1097,7 @@
     </div>
 
     <div class="hint">
-      点击标题或 ✎ 打开详情编辑（备注 / 子任务 / 提醒） · 左侧颜色条表示重要度（红=高 黄=中 蓝=低） · 📥 退回待办池 · ⏩ 跳过重复任务的这一天
+      点击标题或 ✎ 打开详情编辑（备注 / 子任务 / 提醒 / 重复次数） · 左侧颜色条表示重要度（红=高 黄=中 蓝=低） · 📥 退回待办池 · ⏩ 跳过重复任务的这一天
     </div>
   </div><!-- /dayView -->
 
@@ -1167,6 +1179,28 @@
       <div>
         <label class="field-label">分类</label>
         <input type="text" id="editCategoryInput" list="categoryPresets" placeholder="如：工作">
+      </div>
+    </div>
+
+    <div id="editRepeatRow" style="display:none;">
+      <div class="grid-2">
+        <div>
+          <label class="field-label">分类</label>
+          <input type="text" id="editRepeatCategoryInput" list="categoryPresets" placeholder="如：工作">
+        </div>
+        <div>
+          <label class="field-label">重复次数上限</label>
+          <select id="editRepeatCountSelect">
+            <option value="0">不限次</option>
+            <option value="2">2次</option>
+            <option value="3">3次</option>
+            <option value="5">5次</option>
+            <option value="7">7次</option>
+            <option value="10">10次</option>
+            <option value="14">14次</option>
+            <option value="30">30次</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -1318,9 +1352,9 @@
   var activeTab = 'day';
   var pendingAssignId = null;
   var pendingRepeatId = null;
-  var editingTarget = null;       // { id, kind, subtasks: [] }
+  var editingTarget = null;
   var overdueCollapsed = false;
-  var notifiedKeys = {};          // 本地去重：date_id_remindBefore
+  var notifiedKeys = {};
 
   var reminderPrefs = loadReminderPrefs();
 
@@ -1381,7 +1415,7 @@
     return (d.getMonth() + 1) + '月' + d.getDate() + '日';
   }
 
-  // ---------- 主题切换（浅色 / 深色） ----------
+  // ---------- 主题切换 ----------
   function getSystemTheme() {
     return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
   }
@@ -1442,7 +1476,7 @@
       var AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       var ctx = new AudioCtx();
-      var notes = [659.25, 880]; // E5 -> A5
+      var notes = [659.25, 880];
       notes.forEach(function (freq, idx) {
         var osc = ctx.createOscillator();
         var gain = ctx.createGain();
@@ -1490,7 +1524,6 @@
       var startMins = hhmmToMinutes(t.startTime);
       if (startMins === null) return;
       var triggerMin = startMins - rem;
-      // 在触发分钟到触发后 2 分钟窗口内触发，防止秒级或后台切回错过
       if (nowMins >= triggerMin && nowMins <= triggerMin + 2) {
         var key = today + '_' + t.kind + '_' + t.id + '_' + rem;
         if (!notifiedKeys[key]) {
@@ -1510,15 +1543,55 @@
     }
   }
 
-  // ---------- 重复规则 ----------
-  function occursOn(rule, dateStr) {
-    if (!rule || !rule.startDate) return false;
-    if (dateStr < rule.startDate) return false;
-    if (Array.isArray(rule.skipDates) && rule.skipDates.indexOf(dateStr) !== -1) return false;
+  // ---------- 重复规则与次数计算 ----------
+  function matchesScheduleDay(rule, dateStr) {
+    if (!rule || !rule.startDate || dateStr < rule.startDate) return false;
     if (rule.repeat === 'daily') return true;
     if (rule.repeat === 'weekly') return dayOfWeek(dateStr) === dayOfWeek(rule.startDate);
     if (rule.repeat === 'monthly') return dayOfMonth(dateStr) === dayOfMonth(rule.startDate);
     return false;
+  }
+
+  // 返回某个有效发生日在整个重复序列中的序号（从 1 开始）；若被跳过或超出 repeatCount 上限则返回 0
+  function getOccurrenceIndex(rule, dateStr) {
+    if (!matchesScheduleDay(rule, dateStr)) return 0;
+    var skipped = Array.isArray(rule.skipDates) && rule.skipDates.indexOf(dateStr) !== -1;
+    var maxCount = (typeof rule.repeatCount === 'number' && rule.repeatCount > 0) ? rule.repeatCount : 0;
+
+    var idx = 0;
+    var cursor = rule.startDate;
+    var safety = 0;
+    while (cursor <= dateStr && safety < 5000) {
+      safety++;
+      if (matchesScheduleDay(rule, cursor)) {
+        var isSkippedCursor = Array.isArray(rule.skipDates) && rule.skipDates.indexOf(cursor) !== -1;
+        if (!isSkippedCursor) {
+          idx++;
+          if (maxCount > 0 && idx > maxCount) {
+            return 0;
+          }
+        }
+      }
+      if (cursor === dateStr) {
+        return skipped ? 0 : idx;
+      }
+      if (rule.repeat === 'daily') {
+        cursor = addDaysStr(cursor, 1);
+      } else if (rule.repeat === 'weekly') {
+        cursor = addDaysStr(cursor, 7);
+      } else if (rule.repeat === 'monthly') {
+        var curDate = parseDate(cursor);
+        var nextMonth = new Date(curDate.getFullYear(), curDate.getMonth() + 1, dayOfMonth(rule.startDate));
+        cursor = toDateStr(nextMonth);
+      } else {
+        return 0;
+      }
+    }
+    return 0;
+  }
+
+  function occursOn(rule, dateStr) {
+    return getOccurrenceIndex(rule, dateStr) > 0;
   }
 
   // ---------- 数据归一化 ----------
@@ -1542,6 +1615,10 @@
     it.subtasks = normalizeSubtasks(it.subtasks);
     if (typeof it.remindBefore !== 'number') {
       it.remindBefore = it.startTime ? 0 : -1;
+    }
+    if (it.repeat) {
+      it.repeatCount = (typeof it.repeatCount === 'number' && it.repeatCount > 0) ? Math.floor(it.repeatCount) : 0;
+      if (!Array.isArray(it.skipDates)) it.skipDates = [];
     }
     return it;
   }
@@ -1582,19 +1659,22 @@
           id: t.id, title: t.title, startTime: t.startTime, endTime: t.endTime,
           duration: t.duration, category: t.category, priority: t.priority,
           remindBefore: t.remindBefore, note: t.note, subtasks: t.subtasks,
-          repeat: 'none', kind: 'once', completed: !!t.completed, createdAt: t.createdAt
+          repeat: 'none', repeatCount: 0, occIndex: 0, kind: 'once',
+          completed: !!t.completed, createdAt: t.createdAt
         });
       }
     });
     state.rules.forEach(function (r) {
-      if (occursOn(r, dateStr)) {
-        normalizeTask(r);
+      normalizeTask(r);
+      var occIdx = getOccurrenceIndex(r, dateStr);
+      if (occIdx > 0) {
         var key = r.id + '_' + dateStr;
         list.push({
           id: r.id, title: r.title, startTime: r.startTime, endTime: r.endTime,
           duration: r.duration, category: r.category, priority: r.priority,
           remindBefore: r.remindBefore, note: r.note, subtasks: r.subtasks,
-          repeat: r.repeat, kind: 'recurring', completed: !!state.completions[key], createdAt: r.createdAt
+          repeat: r.repeat, repeatCount: r.repeatCount || 0, occIndex: occIdx,
+          kind: 'recurring', completed: !!state.completions[key], createdAt: r.createdAt
         });
       }
     });
@@ -1623,7 +1703,8 @@
           id: t.id, title: t.title, startTime: t.startTime, endTime: t.endTime,
           duration: t.duration, category: t.category, priority: t.priority,
           remindBefore: t.remindBefore, note: t.note, subtasks: t.subtasks,
-          repeat: 'none', kind: 'once', completed: !!t.completed, createdAt: t.createdAt
+          repeat: 'none', repeatCount: 0, occIndex: 0, kind: 'once',
+          completed: !!t.completed, createdAt: t.createdAt
         };
       })
       .sort(function (a, b) {
@@ -1749,7 +1830,13 @@
       meta.push('<span class="badge cat" style="background:' + categoryColor(t.category) + '">' + escapeHtml(t.category) + '</span>');
     }
     if (t.repeat && t.repeat !== 'none') {
-      meta.push('<span class="badge repeat">' + (REPEAT_LABEL[t.repeat] || '重复') + '</span>');
+      var repText = (REPEAT_LABEL[t.repeat] || '重复');
+      if (t.repeatCount > 0 && t.occIndex > 0) {
+        repText += ' · 第' + t.occIndex + '/' + t.repeatCount + '次';
+      } else if (t.repeatCount > 0) {
+        repText += ' · 共' + t.repeatCount + '次';
+      }
+      meta.push('<span class="badge repeat">' + escapeHtml(repText) + '</span>');
     }
     if (Array.isArray(t.subtasks) && t.subtasks.length > 0) {
       var subDone = t.subtasks.filter(function (s) { return s.done; }).length;
@@ -1855,7 +1942,6 @@
   });
   document.getElementById('bClearBtn').addEventListener('click', clearCompletedBacklog);
 
-  // 逾期顺延事件
   document.getElementById('overdueToggleBtn').addEventListener('click', function () {
     overdueCollapsed = !overdueCollapsed;
     renderOverdue();
@@ -1867,7 +1953,6 @@
   });
   document.getElementById('moveAllOverdueBtn').addEventListener('click', moveAllOverdueToToday);
 
-  // 提醒顶部按钮与横幅
   document.getElementById('soundToggleBtn').addEventListener('click', function () {
     reminderPrefs.sound = !reminderPrefs.sound;
     saveReminderPrefs();
@@ -1905,7 +1990,6 @@
     document.getElementById('alertBanner').classList.remove('show');
   });
 
-  // 主题切换按钮
   document.getElementById('themeBtn').addEventListener('click', function () {
     var cur = document.documentElement.getAttribute('data-theme') || 'light';
     applyTheme(cur === 'dark' ? 'light' : 'dark');
@@ -1943,14 +2027,19 @@
     render();
   }
 
+  // 删除整个重复任务时，保留该规则在过去日期里已完成的记录（completions[key] === true），
+  // 仅清理非已完成（未完成 / 跳过占位）的历史标记，避免“过去已完成的记录”丢失。
   function removeTask(id, kind) {
     if (!validKind(kind)) return;
     if (kind === 'once') {
       state.tasks = state.tasks.filter(function (x) { return x.id !== id; });
     } else {
       state.rules = state.rules.filter(function (x) { return x.id !== id; });
+      var prefix = id + '_';
       for (var k in state.completions) {
-        if (k.indexOf(id + '_') === 0) delete state.completions[k];
+        if (k.indexOf(prefix) === 0 && !state.completions[k]) {
+          delete state.completions[k];
+        }
       }
     }
     commit();
@@ -1973,6 +2062,7 @@
     var category = document.getElementById('categoryInput').value.trim() || null;
     var priority = document.getElementById('prioritySelect').value || 'medium';
     var repeat = document.getElementById('repeatSelect').value;
+    var repeatCount = parseInt(document.getElementById('repeatCountSelect').value, 10) || 0;
 
     if (category && state.categories.indexOf(category) === -1) {
       state.categories.push(category);
@@ -1994,7 +2084,8 @@
         remindBefore: remindBefore,
         category: category, priority: priority,
         note: '', subtasks: [],
-        repeat: repeat, startDate: currentDate, skipDates: [], createdAt: Date.now()
+        repeat: repeat, repeatCount: repeatCount > 0 ? repeatCount : 0,
+        startDate: currentDate, skipDates: [], createdAt: Date.now()
       });
     }
 
@@ -2005,6 +2096,7 @@
     document.getElementById('remindSelect').value = '0';
     document.getElementById('categoryInput').value = '';
     document.getElementById('repeatSelect').value = 'none';
+    document.getElementById('repeatCountSelect').value = '0';
     document.getElementById('prioritySelect').value = 'medium';
     titleInput.focus();
     updateCategoryDatalist();
@@ -2168,24 +2260,28 @@
       })
     };
 
-    document.getElementById('editModalTitle').textContent =
-      kind === 'recurring' ? '✏️ 编辑重复任务规则' : '✏️ 编辑任务详情';
-    document.getElementById('editModalSub').textContent =
-      kind === 'recurring'
-        ? ('重复频率：' + (REPEAT_LABEL[item.repeat] || '重复') + ' · 备注与子任务将应用于该重复任务')
-        : '修改计划安排、提醒时间、备注及子步骤';
-
-    document.getElementById('editTitleInput').value = item.title || '';
     var dateRow = document.getElementById('editDateRow');
-    if (kind === 'once') {
-      dateRow.style.display = '';
-      document.getElementById('editDateInput').value = item.date || '';
-    } else {
+    var repeatRow = document.getElementById('editRepeatRow');
+
+    if (kind === 'recurring') {
+      document.getElementById('editModalTitle').textContent = '✏️ 编辑重复任务规则';
+      var countDesc = (item.repeatCount > 0) ? ('共 ' + item.repeatCount + ' 次') : '不限次';
+      document.getElementById('editModalSub').textContent =
+        '频率：' + (REPEAT_LABEL[item.repeat] || '重复') + '（' + countDesc + '）· 删除整个规则时过去已完成记录将保留';
       dateRow.style.display = 'none';
-      document.getElementById('editDateInput').value = '';
+      repeatRow.style.display = '';
+      document.getElementById('editRepeatCategoryInput').value = item.category || '';
+      document.getElementById('editRepeatCountSelect').value = String(item.repeatCount || 0);
+    } else {
+      document.getElementById('editModalTitle').textContent = '✏️ 编辑任务详情';
+      document.getElementById('editModalSub').textContent = '修改计划安排、提醒时间、备注及子步骤';
+      dateRow.style.display = '';
+      repeatRow.style.display = 'none';
+      document.getElementById('editDateInput').value = item.date || '';
+      document.getElementById('editCategoryInput').value = item.category || '';
     }
 
-    document.getElementById('editCategoryInput').value = item.category || '';
+    document.getElementById('editTitleInput').value = item.title || '';
     document.getElementById('editStartInput').value = item.startTime || '';
     document.getElementById('editEndInput').value = item.endTime || '';
     document.getElementById('editDurationSelect').value = String(item.duration || 0);
@@ -2223,6 +2319,11 @@
       : state.rules.find(function (x) { return x.id === editingTarget.id; });
     if (!item) { closeEditModal(); return; }
 
+    var rawCat = (editingTarget.kind === 'recurring')
+      ? document.getElementById('editRepeatCategoryInput').value.trim()
+      : document.getElementById('editCategoryInput').value.trim();
+    var category = rawCat || null;
+
     if (editingTarget.kind === 'once') {
       var rawDate = document.getElementById('editDateInput').value.trim();
       if (rawDate && !isValidDateStr(rawDate)) {
@@ -2231,6 +2332,8 @@
         return;
       }
       item.date = rawDate || null;
+    } else {
+      item.repeatCount = parseInt(document.getElementById('editRepeatCountSelect').value, 10) || 0;
     }
 
     var startTime = document.getElementById('editStartInput').value || null;
@@ -2244,7 +2347,6 @@
     var remindBefore = startTime ? parseInt(document.getElementById('editRemindSelect').value, 10) : -1;
     if (isNaN(remindBefore)) remindBefore = startTime ? 0 : -1;
 
-    var category = document.getElementById('editCategoryInput').value.trim() || null;
     if (category && state.categories.indexOf(category) === -1) {
       state.categories.push(category);
     }
@@ -2329,7 +2431,7 @@
       '「' + r.title + '」· ' + (REPEAT_LABEL[r.repeat] || '重复');
     document.getElementById('repeatModalNote').textContent =
       '「只删这一天」：' + shortDate(currentDate) + ' 不再出现，之后照常。' +
-      '「删除整个」：每天都消失，并清空它的历史完成记录。';
+      '「删除整个」：移除后续规则，过去已完成的记录会保留。';
     document.getElementById('repeatModal').classList.add('show');
   }
   function closeRepeatModal() {

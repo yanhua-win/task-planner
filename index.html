@@ -492,6 +492,7 @@
   }
   .opts-row input[type="time"],
   .opts-row input[type="text"].cat,
+  .opts-row input[type="number"].rep-num,
   .opts-row select {
     border: 1px solid var(--line);
     border-radius: 7px;
@@ -504,6 +505,7 @@
   }
   .opts-row input[type="time"] { width: 92px; }
   .opts-row input.cat { width: 96px; }
+  .opts-row input.rep-num { width: 88px; }
   .opts-row select { min-width: 82px; }
   .opts-row input:focus, .opts-row select:focus {
     border-color: var(--accent);
@@ -802,6 +804,7 @@
     color: var(--text-secondary);
   }
   .modal input[type="text"],
+  .modal input[type="number"],
   .modal input[type="date"],
   .modal input[type="time"],
   .modal select,
@@ -943,6 +946,7 @@
     .add-row input[type="text"],
     .opts-row input[type="time"],
     .opts-row input[type="text"].cat,
+    .opts-row input[type="number"].rep-num,
     .opts-row select,
     .modal input,
     .modal select,
@@ -1070,16 +1074,7 @@
           </select>
         </span>
         <span class="opt-field"><label>🔢 次数</label>
-          <select id="repeatCountSelect">
-            <option value="0" selected>不限次</option>
-            <option value="2">2次</option>
-            <option value="3">3次</option>
-            <option value="5">5次</option>
-            <option value="7">7次</option>
-            <option value="10">10次</option>
-            <option value="14">14次</option>
-            <option value="30">30次</option>
-          </select>
+          <input type="number" class="rep-num" id="repeatCountInput" list="repeatCountPresets" min="1" max="999" step="1" placeholder="不限次" title="留空或填0为不限次，可直接输入或选预设">
         </span>
       </div>
     </div>
@@ -1160,6 +1155,16 @@
   </div><!-- /backlogView -->
 
   <datalist id="categoryPresets"></datalist>
+  <datalist id="repeatCountPresets">
+    <option value="2"></option>
+    <option value="3"></option>
+    <option value="5"></option>
+    <option value="7"></option>
+    <option value="10"></option>
+    <option value="14"></option>
+    <option value="21"></option>
+    <option value="30"></option>
+  </datalist>
 </div>
 
 <!-- 完整编辑弹窗 -->
@@ -1189,17 +1194,8 @@
           <input type="text" id="editRepeatCategoryInput" list="categoryPresets" placeholder="如：工作">
         </div>
         <div>
-          <label class="field-label">重复次数上限</label>
-          <select id="editRepeatCountSelect">
-            <option value="0">不限次</option>
-            <option value="2">2次</option>
-            <option value="3">3次</option>
-            <option value="5">5次</option>
-            <option value="7">7次</option>
-            <option value="10">10次</option>
-            <option value="14">14次</option>
-            <option value="30">30次</option>
-          </select>
+          <label class="field-label">重复次数上限（留空或0为不限次）</label>
+          <input type="number" id="editRepeatCountInput" list="repeatCountPresets" min="0" max="999" step="1" placeholder="不限次">
         </div>
       </div>
     </div>
@@ -1395,6 +1391,11 @@
     if (rem === 0) return '准点提醒';
     return '提前' + rem + '分提醒';
   }
+  function parseRepeatCount(raw) {
+    var n = parseInt(String(raw || '').trim(), 10);
+    if (isNaN(n) || n <= 0) return 0;
+    return Math.min(999, Math.floor(n));
+  }
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -1552,7 +1553,6 @@
     return false;
   }
 
-  // 返回某个有效发生日在整个重复序列中的序号（从 1 开始）；若被跳过或超出 repeatCount 上限则返回 0
   function getOccurrenceIndex(rule, dateStr) {
     if (!matchesScheduleDay(rule, dateStr)) return 0;
     var skipped = Array.isArray(rule.skipDates) && rule.skipDates.indexOf(dateStr) !== -1;
@@ -2027,8 +2027,6 @@
     render();
   }
 
-  // 删除整个重复任务时，保留该规则在过去日期里已完成的记录（completions[key] === true），
-  // 仅清理非已完成（未完成 / 跳过占位）的历史标记，避免“过去已完成的记录”丢失。
   function removeTask(id, kind) {
     if (!validKind(kind)) return;
     if (kind === 'once') {
@@ -2062,7 +2060,7 @@
     var category = document.getElementById('categoryInput').value.trim() || null;
     var priority = document.getElementById('prioritySelect').value || 'medium';
     var repeat = document.getElementById('repeatSelect').value;
-    var repeatCount = parseInt(document.getElementById('repeatCountSelect').value, 10) || 0;
+    var repeatCount = parseRepeatCount(document.getElementById('repeatCountInput').value);
 
     if (category && state.categories.indexOf(category) === -1) {
       state.categories.push(category);
@@ -2084,7 +2082,7 @@
         remindBefore: remindBefore,
         category: category, priority: priority,
         note: '', subtasks: [],
-        repeat: repeat, repeatCount: repeatCount > 0 ? repeatCount : 0,
+        repeat: repeat, repeatCount: repeatCount,
         startDate: currentDate, skipDates: [], createdAt: Date.now()
       });
     }
@@ -2096,7 +2094,7 @@
     document.getElementById('remindSelect').value = '0';
     document.getElementById('categoryInput').value = '';
     document.getElementById('repeatSelect').value = 'none';
-    document.getElementById('repeatCountSelect').value = '0';
+    document.getElementById('repeatCountInput').value = '';
     document.getElementById('prioritySelect').value = 'medium';
     titleInput.focus();
     updateCategoryDatalist();
@@ -2271,7 +2269,7 @@
       dateRow.style.display = 'none';
       repeatRow.style.display = '';
       document.getElementById('editRepeatCategoryInput').value = item.category || '';
-      document.getElementById('editRepeatCountSelect').value = String(item.repeatCount || 0);
+      document.getElementById('editRepeatCountInput').value = item.repeatCount > 0 ? String(item.repeatCount) : '';
     } else {
       document.getElementById('editModalTitle').textContent = '✏️ 编辑任务详情';
       document.getElementById('editModalSub').textContent = '修改计划安排、提醒时间、备注及子步骤';
@@ -2333,7 +2331,7 @@
       }
       item.date = rawDate || null;
     } else {
-      item.repeatCount = parseInt(document.getElementById('editRepeatCountSelect').value, 10) || 0;
+      item.repeatCount = parseRepeatCount(document.getElementById('editRepeatCountInput').value);
     }
 
     var startTime = document.getElementById('editStartInput').value || null;
